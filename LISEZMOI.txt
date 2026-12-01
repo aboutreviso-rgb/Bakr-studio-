@@ -31,3 +31,18 @@ Option 1 – GitHub (sans rien installer sur un PC) :
 Option 2 – Android Studio : Ouvrir ce dossier > Build > Build APK(s).
 
 Android 7.0 minimum. L'appli fonctionne hors ligne.
+
+==================================================
+BAKR Poche v1.0 – la boîte à outils du musicien (appli séparée, en portrait)
+==================================================
+- Accordeur : micro, aiguille ±50 cents, chromatique ou cordes (guitare, Drop D, basse 4/5,
+  ukulélé, violon), diapason réglable 415–466 Hz, noms Do Ré Mi ou C D E, son de référence.
+- Métronome : 30–300 BPM, TAP tempo, mesures 2/4 à 12/8 avec accents, subdivisions
+  (croches, triolets, doubles), volume, tempos rapides (Afrobeats, Amapiano, Coupé-décalé, Trap…).
+- Gammes : 12 gammes/modes sur un clavier, accords de 3 ou 4 sons avec degrés, relative,
+  écoute des notes et accords. Délais au tempo (ms normal / pointé / triolet), pré-délai et
+  durée de réverbe, fréquence de n'importe quelle note.
+- Idées : mémos vocaux (titre, notes, BPM et tonalité mémorisés), export WAV dans
+  Musique / BAKR Poche (importable dans BAKR Studio), bloc-notes pour les textes.
+Tout reste sur le téléphone, hors ligne. Le fichier BAKR_Poche.apk est publié avec BAKR_Studio.apk
+dans les Releases GitHub (même compilation automatique).

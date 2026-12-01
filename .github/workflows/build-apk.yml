@@ -20,16 +20,24 @@ jobs:
       - name: Compiler l'APK
         run: gradle assembleRelease
       - name: Renommer
-        run: cp app/build/outputs/apk/release/app-release.apk BAKR_Studio.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk BAKR_Studio.apk
+          cp poche/build/outputs/apk/release/poche-release.apk BAKR_Poche.apk
       - uses: actions/upload-artifact@v4
         with:
           name: BAKR_Studio_APK
           path: BAKR_Studio.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BAKR_Poche_APK
+          path: BAKR_Poche.apk
       - name: Publier dans les Releases (lien de téléchargement direct)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.0.${{ github.run_number }}
           name: BAKR Studio Pro v2.0.${{ github.run_number }}
-          body: "Télécharge BAKR_Studio.apk ci-dessous et ouvre-le sur ton téléphone Android."
-          files: BAKR_Studio.apk
+          body: "Télécharge BAKR_Studio.apk (studio) et/ou BAKR_Poche.apk (accordeur, métronome, gammes, mémos) ci-dessous et ouvre-les sur ton téléphone Android."
+          files: |
+            BAKR_Studio.apk
+            BAKR_Poche.apk
           make_latest: true
