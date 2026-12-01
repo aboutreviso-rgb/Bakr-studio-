@@ -42,6 +42,10 @@ jobs:
         run: |
           cmake -S plugins/BAKR_VOXCHAIN -B build_vc -A x64 -DFETCHCONTENT_BASE_DIR="${{ github.workspace }}/build_vox/_deps"
           cmake --build build_vc --config Release --target BAKR_VOXCHAIN_VST3
+      - name: Compiler BAKR TUNE
+        run: |
+          cmake -S plugins/BAKR_TUNE -B build_tune -A x64 -DFETCHCONTENT_BASE_DIR="${{ github.workspace }}/build_vox/_deps"
+          cmake --build build_tune --config Release --target BAKR_TUNE_VST3
       - name: Compiler BAKR ANTHOLOGY (6 plugins)
         run: |
           cmake -S plugins/BAKR_ANTHOLOGY -B build_anth -A x64 -DFETCHCONTENT_BASE_DIR="${{ github.workspace }}/build_vox/_deps"
@@ -80,6 +84,10 @@ jobs:
           Copy-Item -Recurse "build_vc/BAKR_VOXCHAIN_artefacts/Release/VST3/BAKR VOXCHAIN.vst3" pkg_vc/
           Copy-Item plugins/BAKR_VOXCHAIN/Installer.bat, plugins/BAKR_VOXCHAIN/LISEZMOI.txt pkg_vc/
           Compress-Archive -Path pkg_vc/* -DestinationPath BAKR_VOXCHAIN_Windows.zip
+          New-Item -ItemType Directory -Force pkg_tune | Out-Null
+          Copy-Item -Recurse "build_tune/BAKR_TUNE_artefacts/Release/VST3/BAKR TUNE.vst3" pkg_tune/
+          Copy-Item plugins/BAKR_TUNE/Installer.bat, plugins/BAKR_TUNE/LISEZMOI.txt pkg_tune/
+          Compress-Archive -Path pkg_tune/* -DestinationPath BAKR_TUNE_Windows.zip
       - name: BAKR Suite (installateur unique)
         shell: pwsh
         env:
@@ -93,6 +101,7 @@ jobs:
             @{ vst = "build_tc/BAKR_TUBECOMP_artefacts/Release/VST3/BAKR TUBECOMP.vst3"; doc = "plugins/BAKR_TUBECOMP/LISEZMOI.txt"; name = "BAKR TUBECOMP" },
             @{ vst = "build_inf/BAKR_INFLATE_artefacts/Release/VST3/BAKR INFLATE.vst3"; doc = "plugins/BAKR_INFLATE/LISEZMOI.txt"; name = "BAKR INFLATE" },
             @{ vst = "build_vc/BAKR_VOXCHAIN_artefacts/Release/VST3/BAKR VOXCHAIN.vst3"; doc = "plugins/BAKR_VOXCHAIN/LISEZMOI.txt"; name = "BAKR VOXCHAIN" },
+            @{ vst = "build_tune/BAKR_TUNE_artefacts/Release/VST3/BAKR TUNE.vst3"; doc = "plugins/BAKR_TUNE/LISEZMOI.txt"; name = "BAKR TUNE" },
             @{ vst = "build_anth/BAKR_AMBER_OPTO_artefacts/Release/VST3/BAKR AMBER OPTO.vst3"; doc = "plugins/BAKR_ANTHOLOGY/LISEZMOI.txt"; name = "BAKR AMBER OPTO" },
             @{ vst = "build_anth/BAKR_KARAT_STRIP_artefacts/Release/VST3/BAKR KARAT STRIP.vst3"; doc = "plugins/BAKR_ANTHOLOGY/LISEZMOI.txt"; name = "BAKR KARAT STRIP" },
             @{ vst = "build_anth/BAKR_VARIMU_ST_artefacts/Release/VST3/BAKR VARIMU ST.vst3"; doc = "plugins/BAKR_ANTHOLOGY/LISEZMOI.txt"; name = "BAKR VARIMU ST" },
@@ -137,6 +146,7 @@ jobs:
             BAKR_INFLATE_Windows.zip
             BAKR_GUITAR_Windows.zip
             BAKR_VOXCHAIN_Windows.zip
+            BAKR_TUNE_Windows.zip
             BAKR_Suite_Setup.exe
             BAKR_Suite_Windows.zip
           make_latest: false

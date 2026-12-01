@@ -31,6 +31,7 @@ Name: "full"; Description: "Tous les plugins BAKR"
 Name: "custom"; Description: "Choisir les plugins"; Flags: iscustom
 
 [Components]
+Name: "tune";    Description: "BAKR TUNE - autotune (correction de justesse en temps reel)"; Types: full
 Name: "massive"; Description: "BAKR MASSIVE - egaliseur passif stereo a lampes 4 bandes"; Types: full
 Name: "casque"; Description: "BAKR CASQUE PRO - calibration casque DT 880, enceintes et pieces virtuelles, controle du mix"; Types: full
 Name: "instinct"; Description: "BAKR INSTINCT - assistant vocal qui ecoute ta voix et regle la chaine"; Types: full
@@ -73,6 +74,7 @@ Source: "..\pkg_suite\VST3\BAKR VARIMU ST.vst3\*"; DestDir: "{commoncf64}\VST3\B
 Source: "..\pkg_suite\VST3\BAKR BUS4.vst3\*"; DestDir: "{commoncf64}\VST3\BAKR BUS4.vst3"; Components: bus4; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\pkg_suite\VST3\BAKR LINE PRE.vst3\*"; DestDir: "{commoncf64}\VST3\BAKR LINE PRE.vst3"; Components: linepre; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\pkg_suite\VST3\BAKR BLUE COMP.vst3\*"; DestDir: "{commoncf64}\VST3\BAKR BLUE COMP.vst3"; Components: bluecomp; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\pkg_suite\VST3\BAKR TUNE.vst3\*"; DestDir: "{commoncf64}\VST3\BAKR TUNE.vst3"; Components: tune; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\pkg_suite\VST3\BAKR VOXCHAIN.vst3\*"; DestDir: "{commoncf64}\VST3\BAKR VOXCHAIN.vst3"; Components: voxchain; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\pkg_suite\VST3\BAKR INFLATE.vst3\*"; DestDir: "{commoncf64}\VST3\BAKR INFLATE.vst3"; Components: inflate; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\pkg_suite\VST3\BAKR TUBECOMP.vst3\*";DestDir: "{commoncf64}\VST3\BAKR TUBECOMP.vst3";Components: tubecomp;Flags: ignoreversion recursesubdirs createallsubdirs
