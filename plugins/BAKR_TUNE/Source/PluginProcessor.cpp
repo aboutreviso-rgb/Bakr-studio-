@@ -29,9 +29,8 @@ const int kScaleIntervals[][13] = {
 //==============================================================================
 const juce::StringArray& BakrTuneProcessor::scaleNames()
 {
-    static const juce::StringArray n { U ("Chromatique"), U ("Majeure"), U ("Mineure"), U ("Mineure harmonique"),
-                                       U ("Pentatonique majeure"), U ("Pentatonique mineure"), U ("Blues"),
-                                       U ("Dorienne"), U ("Phrygienne"), U ("Mixolydienne"), U ("Orientale (Hijaz)") };
+    static const juce::StringArray n { "Chromatic", "Major", "Minor", "Harmonic Minor", "Major Pentatonic", "Minor Pentatonic",
+                                       "Blues", "Dorian", "Phrygian", "Mixolydian", "Hijaz (Oriental)" };
     return n;
 }
 
@@ -68,9 +67,8 @@ void BakrTuneProcessor::setParam (const juce::String& id, float value)
 
 const juce::StringArray& BakrTuneProcessor::presetNames()
 {
-    static const juce::StringArray n { U ("Naturel (R&B, ballade)"), U ("Afro / Amapiano"), U ("Rap m\xc3\xa9lodique"),
-                                       U ("Trap / Drill (dur)"), U ("Robot (effet T-Pain)"), U ("Voix grave"),
-                                       U ("Voix aigu\xc3\xab"), U ("Doux (correction l\xc3\xa9g\xc3\xa8re)") };
+    static const juce::StringArray n { "Natural (R&B, ballad)", "Afro / Amapiano", "Melodic Rap", "Trap / Drill (hard)",
+                                       "Robot (hard tune)", "Deep Voice", "High Voice", "Soft (light correction)" };
     return n;
 }
 
@@ -78,19 +76,21 @@ void BakrTuneProcessor::applyPreset (int index)
 {
     struct P { float speed, human, flex, formant, transpose, mix; };
     static const P presets[] = {
-        { 110.0f, 60.0f, 20.0f,  0.0f,   0.0f, 100.0f },
-        {  35.0f, 30.0f,  8.0f,  0.0f,   0.0f, 100.0f },
-        {  18.0f, 15.0f,  4.0f,  0.0f,   0.0f, 100.0f },
+        { 110.0f, 60.0f, 40.0f,  0.0f,   0.0f, 100.0f },
+        {  35.0f, 30.0f, 16.0f,  0.0f,   0.0f, 100.0f },
+        {  18.0f, 15.0f,  8.0f,  0.0f,   0.0f, 100.0f },
         {   6.0f,  0.0f,  0.0f,  0.0f,   0.0f, 100.0f },
         {   0.0f,  0.0f,  0.0f,  0.0f,   0.0f, 100.0f },
         {  25.0f, 10.0f,  0.0f, -2.5f,  -5.0f, 100.0f },
         {  25.0f, 10.0f,  0.0f,  2.0f,   5.0f, 100.0f },
-        { 200.0f, 80.0f, 30.0f,  0.0f,   0.0f, 100.0f },
+        { 200.0f, 80.0f, 60.0f,  0.0f,   0.0f, 100.0f },
     };
     if (index < 0 || index >= (int) std::size (presets)) return;
     const auto& p = presets[index];
     setParam ("speed", p.speed); setParam ("humanize", p.human); setParam ("flex", p.flex);
     setParam ("formant", p.formant); setParam ("transpose", p.transpose); setParam ("mix", p.mix);
+    setParam ("correction", 1.0f); setParam ("detune", 0.0f);
+    if (pMode->load() > 1.5f) setParam ("mode", 0.0f);
 }
 
 //==============================================================================
@@ -98,8 +98,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout BakrTuneProcessor::createLay
 {
     using namespace juce;
     std::vector<std::unique_ptr<RangedAudioParameter>> v;
-    const StringArray keys { U ("Do"), U ("Do#"), U ("R\xc3\xa9"), U ("R\xc3\xa9#"), U ("Mi"), U ("Fa"),
-                             U ("Fa#"), U ("Sol"), U ("Sol#"), U ("La"), U ("La#"), U ("Si") };
+    const StringArray keys { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
     v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "key", 1 }, U ("Tonalit\xc3\xa9"), keys, 0));
     v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "scale", 1 }, U ("Gamme"), scaleNames(), 2));
@@ -110,16 +109,21 @@ juce::AudioProcessorValueTreeState::ParameterLayout BakrTuneProcessor::createLay
     v.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "humanize", 1 }, U ("Humaniser"),
         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f, AudioParameterFloatAttributes().withLabel ("%")
             .withStringFromValueFunction ([] (float x, int) { return String (roundToInt (x)) + " %"; })));
-    v.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "flex", 1 }, U ("Tol\xc3\xa9rance"),
-        NormalisableRange<float> (0.0f, 50.0f, 0.1f), 0.0f, AudioParameterFloatAttributes().withLabel ("cents")
-            .withStringFromValueFunction ([] (float x, int) { return x < 0.5f ? U ("Off") : String (roundToInt (x)) + " cents"; })));
+    v.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "flex", 1 }, U ("Flex-Tune"),
+        NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f, AudioParameterFloatAttributes().withLabel ("%")
+            .withStringFromValueFunction ([] (float x, int) { return String (roundToInt (x)) + " %"; })));
+    v.push_back (std::make_unique<AudioParameterBool> (ParameterID { "correction", 1 }, U ("Correction"), true));
+    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "mode", 1 }, U ("Mode"), StringArray { "Auto", "Graph", "Classic" }, 0));
+    v.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "detune", 1 }, U ("Detune"),
+        NormalisableRange<float> (-50.0f, 50.0f, 0.1f), 0.0f, AudioParameterFloatAttributes().withLabel ("ct")
+            .withStringFromValueFunction ([] (float x, int) { return String (roundToInt (x)) + " ct"; })));
     v.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "formant", 1 }, U ("Formant"),
         NormalisableRange<float> (-kFormantRange, kFormantRange, 0.01f), 0.0f, AudioParameterFloatAttributes()
-            .withStringFromValueFunction ([] (float x, int) { return std::abs (x) < 0.05f ? U ("Neutre") : (x > 0 ? "+" : "") + String (x, 1); })));
+            .withStringFromValueFunction ([] (float x, int) { return String (roundToInt (x / kFormantRange * 100.0f)) + " %"; })));
     v.push_back (std::make_unique<AudioParameterInt> (ParameterID { "transpose", 1 }, U ("Transposer"), -12, 12, 0,
-        AudioParameterIntAttributes().withStringFromValueFunction ([] (int x, int) { return x == 0 ? U ("0") : (x > 0 ? "+" : "") + String (x) + U (" dt"); })));
+        AudioParameterIntAttributes().withStringFromValueFunction ([] (int x, int) { return x == 0 ? U ("0 st") : (x > 0 ? "+" : "") + String (x) + U (" st"); })));
     v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "voice", 1 }, U ("Voix"),
-        StringArray { U ("Aigu\xc3\xab (soprano)"), U ("M\xc3\xa9" "dium (alto / t\xc3\xa9nor)"), U ("Grave (baryton / basse)"), U ("Instrument") }, 1));
+        StringArray { "Soprano", "Alto / Tenor", "Low Male", "Instrument" }, 1));
     v.push_back (std::make_unique<AudioParameterBool> (ParameterID { "midi", 1 }, U ("Cible MIDI"), false));
     v.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "mix", 1 }, U ("Mix"),
         NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f, AudioParameterFloatAttributes().withLabel ("%")
@@ -147,6 +151,8 @@ BakrTuneProcessor::BakrTuneProcessor()
     pTranspose = apvts.getRawParameterValue ("transpose"); pVoice = apvts.getRawParameterValue ("voice");
     pMidi = apvts.getRawParameterValue ("midi");         pMix = apvts.getRawParameterValue ("mix");
     pOut = apvts.getRawParameterValue ("output");        pA4 = apvts.getRawParameterValue ("a4");
+    pCorr = apvts.getRawParameterValue ("correction");   pMode = apvts.getRawParameterValue ("mode");
+    pDetune = apvts.getRawParameterValue ("detune");
     for (int i = 0; i < 12; ++i) pOff[(size_t) i] = apvts.getRawParameterValue ("off" + juce::String (i));
 }
 
@@ -195,8 +201,11 @@ void BakrTuneProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     detector.setRange (kVoiceLo[voice], kVoiceHi[voice]);
     shifter.setFormant (std::pow (2.0, pFormant->load() / 12.0));
     const int allowed = (pMidi->load() > 0.5f && held != 0) ? held : allowedMask();
-    const double speed = pSpeed->load(), human = pHuman->load() * 0.01, flex = pFlex->load();
-    const double transpose = pTranspose->load(), a4 = pA4->load();
+    const bool classic = pMode->load() > 1.5f, correct = pCorr->load() > 0.5f;
+    const double speed = pSpeed->load();
+    const double human = classic ? 0.0 : pHuman->load() * 0.01, flex = classic ? 0.0 : pFlex->load() * 0.5;
+    const double transpose = pTranspose->load() + pDetune->load() * 0.01, a4 = pA4->load();
+    corrector.hysteresis = classic ? 0.04 : 0.18;
     mixSm.setTargetValue (pMix->load() * 0.01f);
     gainSm.setTargetValue (juce::Decibels::decibelsToGain (pOut->load()));
 
@@ -213,7 +222,8 @@ void BakrTuneProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
             const float f0 = detector.detect (0.0025f);
             const bool voiced = f0 > 0.0f;
             const double midiIn = voiced ? 69.0 + 12.0 * std::log2 (f0 / a4) : 0.0;
-            const double sh = corrector.update (voiced, midiIn, allowed, hop / sr, speed, human, flex);
+            const double sh = correct ? corrector.update (voiced, midiIn, allowed, hop / sr, speed, human, flex) : 0.0;
+            if (! correct) corrector.reset();
             const double total = voiced ? sh + transpose : 0.0;
             shifter.setPitch (voiced ? sr / f0 : 0.0, std::pow (2.0, total / 12.0), voiced);
 
@@ -231,7 +241,10 @@ void BakrTuneProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         const float mx = mixSm.getNextValue(), g = gainSm.getNextValue();
         ch[0][i] = (d[0] + (y[0] - d[0]) * mx) * g;
         if (numCh > 1) ch[1][i] = (d[1] + (y[1] - d[1]) * mx) * g;
+        outPeak = juce::jmax (outPeak * 0.9997f, std::abs (ch[0][i]));
+        inPeak = juce::jmax (inPeak * 0.9997f, std::abs (x[0]));
     }
+    outputLevel = outPeak; inputPeak = inPeak;
 }
 
 //==============================================================================

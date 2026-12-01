@@ -31,7 +31,7 @@ Name: "full"; Description: "Tous les plugins BAKR"
 Name: "custom"; Description: "Choisir les plugins"; Flags: iscustom
 
 [Components]
-Name: "tune";    Description: "BAKR TUNE - autotune (correction de justesse en temps reel)"; Types: full
+Name: "tune";    Description: "BAKR TUNE PRO - autotune (correction de justesse en temps reel)"; Types: full
 Name: "massive"; Description: "BAKR MASSIVE - egaliseur passif stereo a lampes 4 bandes"; Types: full
 Name: "casque"; Description: "BAKR CASQUE PRO - calibration casque DT 880, enceintes et pieces virtuelles, controle du mix"; Types: full
 Name: "instinct"; Description: "BAKR INSTINCT - assistant vocal qui ecoute ta voix et regle la chaine"; Types: full

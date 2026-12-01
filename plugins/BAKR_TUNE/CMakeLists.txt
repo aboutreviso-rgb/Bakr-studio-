@@ -46,7 +46,7 @@ option(BAKR_TUNE_TEST "Construire l'outil de test" OFF)
 if(BAKR_TUNE_TEST)
     juce_add_console_app(Test_Tune PRODUCT_NAME "Test_Tune")
     target_sources(Test_Tune PRIVATE Tools/TestTune.cpp ${TUNE_SOURCES})
-    target_compile_definitions(Test_Tune PRIVATE ${TUNE_DEFS} JucePlugin_Name="BAKR TUNE")
+    target_compile_definitions(Test_Tune PRIVATE ${TUNE_DEFS} JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="BAKR TUNE")
     target_link_libraries(Test_Tune PRIVATE juce::juce_audio_processors juce::juce_audio_formats juce::juce_gui_basics juce::juce_dsp
         juce::juce_recommended_config_flags)
 endif()

@@ -54,7 +54,7 @@ public:
     juce::AbstractFifo fifo { kFifo };
     std::array<PitchFrame, kFifo> frames;
     std::atomic<int> heldMask { 0 };
-    std::atomic<float> inputLevel { 0.0f };
+    std::atomic<float> inputLevel { 0.0f }, inputPeak { 0.0f }, outputLevel { 0.0f };
 
 private:
     btune::PitchDetector detector;
@@ -69,7 +69,9 @@ private:
     std::atomic<float>* pKey; std::atomic<float>* pScale; std::atomic<float>* pSpeed; std::atomic<float>* pHuman;
     std::atomic<float>* pFlex; std::atomic<float>* pFormant; std::atomic<float>* pTranspose; std::atomic<float>* pVoice;
     std::atomic<float>* pMidi; std::atomic<float>* pMix; std::atomic<float>* pOut; std::atomic<float>* pA4;
+    std::atomic<float>* pCorr; std::atomic<float>* pMode; std::atomic<float>* pDetune;
     std::array<std::atomic<float>*, 12> pOff {};
+    float inPeak = 0, outPeak = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BakrTuneProcessor)
 };

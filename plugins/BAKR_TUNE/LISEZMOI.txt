@@ -1,52 +1,59 @@
-BAKR TUNE v1.0 - Autotune : correction de justesse en temps réel (VST3 pour FL Studio)
-=====================================================================================
+BAKR TUNE PRO v1.0 - Autotune : correction de justesse en temps réel (VST3 pour FL Studio)
+==========================================================================================
 Mets-le en premier sur ta piste de voix, avant la compression et la reverb.
 La voix doit être seule sur la piste (pas de beat, pas de chœurs mélangés).
 
-1. RÉGLER LA TONALITÉ (le plus important)
-   Tonalité + Gamme : choisis la tonalité de ton beat (ex. La Mineure).
-   Tu ne la connais pas ? Mets « Chromatique » : toutes les notes sont autorisées
-   (correction plus légère, sans fausse note possible).
-   Type de voix : Aiguë (soprano), Médium (alto / ténor), Grave (baryton / basse)
-   ou Instrument. Un bon choix rend la détection plus stable.
+1. KEY / SCALE (le plus important)
+   Key = tonalité de ton beat (C = Do, D = Ré, E = Mi, F = Fa, G = Sol, A = La, B = Si).
+   Scale = gamme : Major (majeure), Minor (mineure), Harmonic Minor, Major / Minor
+   Pentatonic, Blues, Dorian, Phrygian, Mixolydian, Hijaz (orientale).
+   Tu ne connais pas la tonalité ? Mets « Chromatic » : toutes les notes sont permises.
 
-2. LE CLAVIER (notes autorisées)
-   Vert = la voix peut aller sur cette note. Touche une note de la gamme pour la
-   retirer (elle devient rouge avec une croix) : la voix ira sur la note voisine.
-   La note dorée est celle sur laquelle ta voix est en train d'être corrigée.
-   « Toutes les notes » remet toute la gamme.
+2. MODE
+   Auto    : correction moderne (avec Humanize et Flex-Tune).
+   Graph   : même son, mais grande courbe de hauteur pour bien voir ta voix.
+   Classic : correction franche à l'ancienne (ignore Humanize et Flex-Tune,
+             changement de note plus sec).
 
-3. LES BOUTONS
-   VITESSE    : 0 ms = effet robot (T-Pain, trap). 10-40 ms = autotune moderne
-                (afro, rap mélodique). 80-200 ms = correction naturelle (R&B).
-   HUMANISER  : sur les notes tenues longtemps, la correction devient plus douce
-                (garde le vibrato naturel). Les notes courtes restent corrigées vite.
-   TOLÉRANCE  : les notes déjà presque justes ne sont pas touchées (en cents).
-                Plus c'est haut, plus le chant garde ses petites variations.
-   FORMANT    : change le timbre sans changer la note (- = voix plus grosse,
-                + = voix plus fine).
-   TRANSPOSER : change la note de -12 à +12 demi-tons (12 = une octave).
-                Avec Formant, tu fais des voix graves ou aiguës réalistes.
-   MIX        : dosage voix corrigée / voix d'origine.
-   SORTIE     : volume de sortie.
+3. LES 4 GRANDS BOUTONS
+   RETUNE SPEED : 0 ms = effet robot (T-Pain, trap). 10-40 ms = autotune moderne
+                  (afro, rap mélodique). 80-200 ms = correction naturelle (R&B).
+   FLEX-TUNE    : les notes déjà presque justes ne sont pas touchées.
+                  Plus c'est haut, plus le chant garde ses petites variations.
+   HUMANIZE     : sur les notes tenues, la correction devient plus douce
+                  (garde le vibrato). Les notes courtes restent corrigées vite.
+   MIX          : dosage voix corrigée / voix d'origine.
 
-4. PRÉRÉGLAGES (menu « Choisir un style »)
-   Naturel (R&B, ballade) · Afro / Amapiano · Rap mélodique · Trap / Drill (dur)
-   Robot (effet T-Pain) · Voix grave · Voix aiguë · Doux (correction légère)
-   Le préréglage règle Vitesse, Humaniser, Tolérance, Formant et Transposer ;
-   la tonalité et la gamme restent les tiennes.
+4. LE CADRAN CENTRAL
+   La lettre = la note visée. « In Tune ✓ » (vert) = ta voix est juste.
+   « Flat » = trop bas, « Sharp » = trop haut (en cents). L'aiguille en haut
+   montre l'écart en direct.
 
-5. CIBLE MIDI
-   Active « CIBLE MIDI », puis envoie un clavier MIDI (ou une piste du Piano roll)
-   vers le plugin : la voix va sur les notes que tu joues. Sans note jouée,
-   la gamme choisie est utilisée.
-   Dans FL Studio : roue dentée du plugin > choisis un « MIDI input port » (ex. 1),
-   puis ajoute un canal « MIDI Out » réglé sur le même port et écris tes notes
-   dans son Piano roll.
+5. CORRECTION ON / OFF : coupe la correction (Formant, Detune et Transpose restent).
+   LATENCY : retard du plugin (43 ms), compensé automatiquement par FL Studio.
 
-ÉCRAN
-   La courbe grise = ta voix, la courbe verte = la voix corrigée.
-   NOTE CIBLE : la note visée et l'écart de ta voix en cents (vert = juste).
+6. ADVANCED
+   FORMANT   : change le timbre sans changer la note (- = voix plus grosse,
+               + = voix plus fine).
+   DETUNE    : décale toute la voix de -50 à +50 cents (accorder sur un beat
+               qui n'est pas à 440 Hz, ou effet légèrement désaccordé).
+   TRANSPOSE : change la note de -12 à +12 demi-tons (12 = une octave).
 
-Latence : 43 ms (compensée automatiquement par FL Studio).
+7. LE CLAVIER
+   Violet = note sur laquelle ta voix est corrigée. Touches blanches = notes
+   permises. Touches grises = hors de la gamme. Clique une note de la gamme pour
+   la retirer (elle devient rouge) : la voix ira sur la note voisine. Re-clique
+   pour la remettre. Bleu = notes jouées en MIDI.
+   Vumètres : à gauche l'entrée, à droite la sortie.
+
+8. LA ROUE DENTÉE (en haut à droite)
+   Styles (presets) : Natural (R&B), Afro / Amapiano, Melodic Rap, Trap / Drill,
+     Robot (hard tune), Deep Voice, High Voice, Soft.
+   Voice type : Soprano, Alto / Tenor, Low Male (voix grave), Instrument.
+   MIDI target : la voix va sur les notes jouées au clavier MIDI.
+     Dans FL Studio : roue dentée du plugin > choisis un « MIDI input port » (ex. 1),
+     puis ajoute un canal « MIDI Out » réglé sur le même port et écris tes notes
+     dans son Piano roll.
+   Reset all notes, Tuning reference (La = 432 à 446 Hz), Output gain.
+
 Le son garde le timbre naturel de la voix (méthode PSOLA, pas d'effet « chipmunk »).

@@ -173,6 +173,7 @@ struct Corrector
     int target = -1;
     double held = 0;
     bool wasVoiced = false;
+    double hysteresis = 0.18;
 
     void reset() { shift = 0; target = -1; held = 0; wasVoiced = false; }
 
@@ -197,7 +198,7 @@ struct Corrector
                 if (dd < bd) { bd = dd; best = k; }
             }
         // hystérésis : on garde la note précédente tant qu'elle reste presque aussi proche
-        if (target >= 0 && best != target && ((allowed >> (target % 12)) & 1) && std::abs (target - midi) < bd + 0.18)
+        if (target >= 0 && best != target && ((allowed >> (target % 12)) & 1) && std::abs (target - midi) < bd + hysteresis)
             best = target;
         if (best != target) { target = best; held = 0; } else held += dt;
 

@@ -224,6 +224,14 @@ int main (int argc, char** argv)
         juce::FileOutputStream os (outDir.getChildFile ("interface.png"));
         os.setPosition (0); os.truncate();
         juce::PNGImageFormat().writeImageToStream (img, os);
+        os.flush();
+        p->setParam ("mode", 1);
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        auto img2 = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
+        juce::FileOutputStream os2 (outDir.getChildFile ("interface_graph.png"));
+        os2.setPosition (0); os2.truncate();
+        juce::PNGImageFormat().writeImageToStream (img2, os2);
+        p->setParam ("mode", 0);
     }
 
     std::printf (fails == 0 ? "\nTOUS LES TESTS SONT OK\n" : "\n%d TEST(S) EN ECHEC\n", fails);

@@ -10,13 +10,42 @@ public:
     LnF();
     void drawRotarySlider (juce::Graphics&, int, int, int, int, float, float, float, juce::Slider&) override;
     void drawComboBox (juce::Graphics&, int, int, bool, int, int, int, int, juce::ComboBox&) override;
+    void positionComboBoxText (juce::ComboBox&, juce::Label&) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool, bool) override;
-    juce::Font getComboBoxFont (juce::ComboBox&) override { return juce::Font (juce::FontOptions (14.0f)); }
-    juce::Font getPopupMenuFont() override { return juce::Font (juce::FontOptions (14.0f)); }
-    juce::Label* createSliderTextBox (juce::Slider&) override;
+    juce::Font getComboBoxFont (juce::ComboBox&) override;
+    juce::Font getPopupMenuFont() override;
+    juce::Font getTextButtonFont (juce::TextButton&, int) override;
 };
 
-// Courbe de hauteur : entrée (gris) et sortie corrigée (couleur) sur une grille de notes
+// Grand potentiomètre dans son panneau : titre, graduations, 0 / max, valeur dans une pastille
+class KnobPanel : public juce::Component
+{
+public:
+    KnobPanel (juce::AudioProcessorValueTreeState&, const juce::String& id, const juce::String& title,
+               juce::Colour accent, const juce::String& lo, const juce::String& hi, bool small = false);
+    void paint (juce::Graphics&) override;
+    void resized() override;
+private:
+    juce::Slider slider;
+    juce::AudioProcessorValueTreeState::SliderAttachment att;
+    juce::String title, lo, hi;
+    juce::Colour accent;
+    bool small;
+};
+
+// Cadran central : note, gamme, aiguille des cents, état « In Tune »
+class TuneGauge : public juce::Component
+{
+public:
+    void set (const PitchFrame& f, const juce::String& scale) { frame = f; scaleName = scale; repaint(); }
+    void paint (juce::Graphics&) override;
+private:
+    PitchFrame frame;
+    juce::String scaleName;
+    float shownCents = 0;
+};
+
+// Courbe de hauteur
 class PitchGraph : public juce::Component
 {
 public:
@@ -30,34 +59,42 @@ private:
     float centre = 60.0f;
 };
 
-// Grande note + écart en cents
-class NoteDisplay : public juce::Component
+// Interrupteur ON / OFF
+class Switch : public juce::Button
 {
 public:
-    void set (const PitchFrame& f, float level) { frame = f; lvl = level; repaint(); }
-    void paint (juce::Graphics&) override;
-private:
-    PitchFrame frame;
-    float lvl = 0, shownCents = 0;
+    Switch() : juce::Button ("switch") { setClickingTogglesState (true); }
+    void paintButton (juce::Graphics&, bool, bool) override;
 };
 
-// Clavier d'une octave : notes de la gamme, notes retirées, note cible, notes MIDI
-class Keyboard : public juce::Component
+// Clavier de piano sur 5 octaves : note corrigée, notes autorisées, notes MIDI
+class Piano : public juce::Component
 {
 public:
-    explicit Keyboard (BakrTuneProcessor& p) : proc (p) {}
+    explicit Piano (BakrTuneProcessor& p) : proc (p) {}
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
-    void update (int target, int held);
+    void update (int targetMidi, int held);
 private:
-    juce::Rectangle<float> keyRect (int pc) const;
-    int hitTest (juce::Point<float>) const;
+    static constexpr int kLo = 36, kHi = 96;   // Do2 à Do7
+    juce::Rectangle<float> keyRect (int midi) const;
+    int hit (juce::Point<float>) const;
     BakrTuneProcessor& proc;
-    int targetPc = -1, heldMask = 0, lastSig = -1;
+    int target = -1, heldMask = 0, lastSig = -1;
+};
+
+// Vumètre vertical à LED
+class LedMeter : public juce::Component
+{
+public:
+    void set (float peak) { const float db = juce::Decibels::gainToDecibels (peak, -60.0f); level = juce::jmax (db, level - 1.5f); repaint(); }
+    void paint (juce::Graphics&) override;
+private:
+    float level = -60.0f;
 };
 } // namespace btune
 
-class BakrTuneEditor : public juce::AudioProcessorEditor, private juce::Timer
+class BakrTuneEditor : public juce::AudioProcessorEditor, private juce::Timer, private juce::AudioProcessorValueTreeState::Listener
 {
 public:
     explicit BakrTuneEditor (BakrTuneProcessor&);
@@ -68,26 +105,29 @@ public:
 
 private:
     void timerCallback() override { pullFrames(); }
-    void addKnob (const juce::String& id, const juce::String& title);
+    void parameterChanged (const juce::String&, float) override { triggerAsyncUpdate_(); }
+    void triggerAsyncUpdate_() { juce::MessageManager::callAsync ([sp = juce::Component::SafePointer<BakrTuneEditor> (this)] { if (sp) sp->updateMode(); }); }
+    void updateMode();
+    void showSettings();
+    void paintHeader (juce::Graphics&);
 
     BakrTuneProcessor& proc;
     btune::LnF lnf;
+    btune::KnobPanel speed, flex, human, mix, formant, detune, transpose;
+    btune::TuneGauge gauge;
     btune::PitchGraph graph;
-    btune::NoteDisplay note;
-    btune::Keyboard keys;
+    btune::Switch corrSwitch;
+    btune::Piano piano;
+    btune::LedMeter meterIn, meterOut;
 
-    juce::ComboBox presetBox, keyBox, scaleBox, voiceBox;
-    juce::TextButton midiBtn, resetNotesBtn;
-    juce::Label keyLbl, scaleLbl, voiceLbl, presetLbl, kbLbl;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> keyAtt, scaleAtt, voiceAtt;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> midiAtt;
-
-    juce::OwnedArray<juce::Slider> knobs;
-    juce::OwnedArray<juce::Label> knobLabels;
-    juce::OwnedArray<juce::AudioProcessorValueTreeState::SliderAttachment> knobAtts;
+    juce::ComboBox keyBox, scaleBox;
+    juce::TextButton modeBtn[3], gearBtn;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> keyAtt, scaleAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> corrAtt;
 
     PitchFrame lastFrame;
-    int silentTicks = 0;
+    float barPhase = 0;
+    bool graphMode = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BakrTuneEditor)
 };
