@@ -1,0 +1,30 @@
+PATENTE B - Comment fabriquer l'APK sur ton PC Windows
+=======================================================
+
+1. Installe Android Studio (gratuit) : https://developer.android.com/studio
+   Lance-le une première fois et laisse-le télécharger ce qu'il demande (SDK Android).
+
+2. Dézippe le dossier "PatenteB" (par exemple sur le Bureau).
+
+3. Dans Android Studio : File > Open... > choisis le dossier "PatenteB" > OK.
+   La première ouverture prend quelques minutes (barre en bas de l'écran) :
+   il télécharge Gradle et les outils Android. Attends que ce soit fini.
+   S'il propose "Trust project", clique sur "Trust Project".
+
+4. Menu Build > Build App Bundle(s) / APK(s) > Build APK(s).
+   (Dans les versions récentes : Build > Generate App Bundles or APKs > Generate APKs.)
+
+5. Quand c'est fini, une bulle s'affiche en bas à droite : clique sur "locate".
+   Ton fichier est :  PatenteB\app\build\outputs\apk\debug\app-debug.apk
+
+6. Envoie app-debug.apk sur ton téléphone (câble USB, WhatsApp, Google Drive...).
+   Ouvre-le sur le téléphone. Android demande d'autoriser "l'installation
+   d'applis inconnues" pour l'appli que tu utilises (Fichiers, Drive...) : accepte.
+   Si Play Protect affiche un avertissement : "Plus de détails" > "Installer quand même".
+
+L'appli s'appelle "Patente B" et a besoin d'internet pour les polices
+et les vidéos YouTube. Les quiz, les cours et les animations sont dans l'appli.
+
+Pour mettre à jour l'appli plus tard : remplace le fichier
+app\src\main\assets\index.html par la nouvelle version, augmente
+versionCode dans app\build.gradle (1 -> 2), puis refais l'étape 4.

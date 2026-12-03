@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patente B en 3 mois</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: coach calme et direct, en français, questions en italien comme à l'examen
+   IDEA: un panneau routier italien — bleu d'indication, rouge de danger, jaune de priorité
+   PICTURE: la carte du jour + la question en cours, en grand
+   COLOUR and TYPE: bleu panneau #0b4ea2 dominant, blanc, rouge #d52b1e accent; Barlow (lettrage routier)
+   LAYOUT: appli téléphone, une colonne, barre d'onglets en bas */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0c1220);--card:light-dark(#fff,#16203a);--ink:light-dark(#0f1a2e,#eef2fa);--mut:light-dark(#5b6680,#9aa6c2);--blue:#0b4ea2;--red:#d52b1e;--yel:#f6b800;--ok:#1d8a4e;--line:light-dark(#dde3ee,#26314d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+header{background:var(--blue);color:#fff;padding:18px max(5vw,16px) 22px}
+header h1{font-size:32px}header p{margin:4px 0 0;opacity:.85;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.mut{color:var(--mut);font-size:14px}
+.big{font-size:28px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.vf button{min-height:58px;font-size:20px;font-family:"Barlow Condensed",sans-serif;letter-spacing:.02em}
+.vf .v{border:2px solid var(--blue)}.vf .f{border:2px solid var(--red)}
+.vf button.sel{background:var(--ink);color:var(--bg)}
+.q{font-size:20px;font-weight:500;margin:10px 0 0}
+.sign{width:96px;height:96px;display:block;margin:4px auto 8px}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}
+.fb.good{background:color-mix(in srgb,var(--ok) 15%,transparent);border-left:4px solid var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--red) 14%,transparent);border-left:4px solid var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;font-size:14px;font-weight:500;padding:0 12px}
+.chips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.dots span{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.dots .d{background:var(--ok)}.dots .t{outline:2px solid var(--yel);outline-offset:1px}
+.wk{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.wk b{font-family:"Barlow Condensed",sans-serif;font-size:22px;width:2.2em;flex:none;color:var(--blue)}
+.wk.now{background:color-mix(in srgb,var(--yel) 18%,transparent);border-radius:10px;padding-inline:8px}
+ol.task{margin:10px 0 0;padding-left:22px}ol.task li{margin:6px 0}
+.grid30{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:12px 0}
+.grid30 button{min-height:34px;padding:0;font-size:13px;border-radius:8px}
+.grid30 .a{background:color-mix(in srgb,var(--blue) 25%,var(--card))}.grid30 .c{outline:2px solid var(--yel)}
+.timer{font:700 30px "Barlow Condensed",sans-serif;color:var(--blue)}.timer.low{color:var(--red)}
+.res{font:700 52px/1 "Barlow Condensed",sans-serif}
+.lex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;font-size:15px}
+.lex div{padding:8px 4px;border-top:1px solid var(--line)}.lex div:nth-child(odd){font-weight:600}
+input[type=date]{font:16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--card);color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-radius:0;background:none;min-height:62px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);padding:0}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#7fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:#7fb0ff}}
+.hide{display:none}
+.vid{margin:4px 0 14px}.vt{font:700 17px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.scr{position:relative;border-radius:12px;overflow:hidden;background:#9fc07f}.scr svg{display:block;width:100%;height:auto;max-height:420px}
+.pl{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:#0b4ea2e6;color:#fff;font-size:30px;box-shadow:0 6px 20px #0005}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:8px}.ctl input{flex:1;accent-color:var(--blue);min-height:44px}
+.pp{width:48px;padding:0;flex:none}.tm{font-size:13px;color:var(--mut);white-space:nowrap}
+.sub{background:#111d;color:#fff;border-radius:10px;padding:9px 12px;margin:6px 0 0;min-height:3.3em;font-size:15px}
+
+details.fi{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+details.fi summary{list-style:none;cursor:pointer;padding:14px 16px;font:700 21px "Barlow Condensed",sans-serif;display:flex;gap:10px;align-items:center;min-height:52px}
+details.fi summary::-webkit-details-marker{display:none}
+details.fi summary::after{content:"+";margin-left:auto;font-size:26px;color:var(--blue)}details.fi[open] summary::after{content:"–"}
+.fi .in{padding:0 16px 16px}
+.pts{margin:8px 0 0;padding-left:20px}.pts li{margin:7px 0}
+.pic{background:light-dark(#eef2f8,#0f182d);border-radius:12px;padding:10px;margin:6px 0 4px}
+.pic svg{display:block;width:100%;height:auto;max-height:340px}
+.cap{font-size:14px;color:var(--mut);margin:4px 0 0}
+.tag{display:inline-block;font:600 12px Barlow,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;text-align:center;font-size:13px}
+.sgrid svg{width:64px;height:64px;display:block;margin:0 auto 4px}
+.sd{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:6px 8px;align-items:center;font-size:14px}
+.sd .b{display:flex;height:22px;border-radius:5px;overflow:hidden;transform-origin:left}
+.sd .b i{display:block;height:100%}.sd .b i:first-child{background:var(--yel)}.sd .b i:last-child{background:var(--red)}
+@media(prefers-reduced-motion:no-preference){details[open] .sd .b{animation:grow 1.2s ease-out}@keyframes grow{from{transform:scaleX(0)}}}
+.yt{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:var(--blue);font-weight:600;min-height:44px}
+:root[data-theme=dark] .yt{color:#7fb0ff}
+@media(prefers-reduced-motion:no-preference){.fb{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header><h1>Patente B en 3 mois</h1><p>30 questions · 20 minutes · 3 erreurs maximum</p></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+{
+const CAT={def:"Définitions",circ:"Circulation & autoroute",sig:"Panneaux",oriz:"Marquage au sol",sem:"Feux & agents",vel:"Vitesse & distance",prec:"Priorités",sorp:"Dépassement",sosta:"Arrêt & stationnement",luci:"Feux du véhicule",sic:"Sécurité (ceinture, siège enfant)",pat:"Permis & points",inc:"Accidents & secours",alc:"Alcool, fatigue, santé",ass:"Assurance",amb:"Environnement",veic:"Véhicule & entretien"};
+
+// [catégorie, question (IT), réponse, explication (FR), panneau]
+const Q=[
+["def","La carreggiata è la parte della strada destinata allo scorrimento dei veicoli.",1,"Carreggiata = chaussée, là où roulent les véhicules."],
+["def","La banchina fa parte della carreggiata.",0,"La banchina (accotement) est à côté de la chaussée, elle n'en fait pas partie."],
+["def","Una carreggiata può essere composta da una o più corsie.",1,"La chaussée est divisée en voies (corsie)."],
+["def","Il marciapiede è la parte della strada riservata ai pedoni.",1,"Marciapiede = trottoir, réservé aux piétons."],
+["def","L'autostrada è una strada di tipo A.",1,"A autoroute, B extraurbaine principale, C extraurbaine secondaire, D urbaine de circulation rapide, E urbaine de quartier, F locale."],
+["def","Una strada di tipo F è una strada locale.",1,"Type F = strada locale."],
+["def","La strada extraurbana secondaria è una strada di tipo B.",0,"Extraurbana secondaria = type C. Le type B est l'extraurbana principale."],
+["def","Il centro abitato è delimitato da appositi segnali di inizio e fine.",1,"L'agglomération commence et finit avec les panneaux de nom de la localité."],
+["def","La corsia di emergenza può essere percorsa dai veicoli di soccorso.",1,"La voie d'urgence sert aux arrêts d'urgence et au passage des secours."],
+["def","Il passo carrabile è l'accesso a un'area laterale idonea allo stazionamento dei veicoli.",1,"Passo carrabile = entrée de garage / de cour."],
+["circ","Si deve circolare sulla parte destra della carreggiata.",1,"En Italie on roule à droite, près du bord droit."],
+["circ","Sulle strade a due corsie a doppio senso si può viaggiare sulla corsia di sinistra se la strada è libera.",0,"La voie de gauche sert à l'autre sens et au dépassement, jamais pour rouler normalement."],
+["circ","In autostrada è vietata l'inversione di marcia.",1,"Demi-tour interdit sur l'autoroute."],
+["circ","In autostrada si può fare retromarcia per raggiungere un'uscita appena superata.",0,"Jamais de marche arrière sur l'autoroute : on prend la sortie suivante."],
+["circ","In autostrada si può sostare nella corsia di emergenza per riposarsi.",0,"La voie d'urgence ne sert qu'en cas d'urgence. Pour se reposer : aire de service."],
+["circ","La corsia di accelerazione serve per raggiungere una velocità adeguata prima di immettersi in autostrada.",1,"On accélère sur la voie d'insertion avant d'entrer dans le trafic."],
+["circ","Le macchine agricole possono circolare in autostrada.",0,"Interdites, tout comme les piétons, les vélos et les cyclomoteurs."],
+["circ","È vietato guidare tenendo il telefono in mano.",1,"Téléphone en main interdit ; seulement mains-libres."],
+["sig","Il segnale raffigurato impone di fermarsi e dare la precedenza.",1,"STOP : arrêt obligatoire, puis priorité aux autres.","stop"],
+["sig","Con il segnale raffigurato ci si deve fermare anche se non arriva nessuno.",1,"Au STOP on s'arrête toujours, même si la route est vide.","stop"],
+["sig","Il segnale raffigurato obbliga sempre a fermarsi.",0,"Dare precedenza (triangle pointe en bas) : on cède le passage, on s'arrête seulement si nécessaire.","dare"],
+["sig","Il segnale raffigurato obbliga a dare la precedenza ai veicoli che circolano sulla strada in cui ci si immette.",1,"C'est le sens du triangle pointe en bas.","dare"],
+["sig","Il segnale raffigurato indica una strada con diritto di precedenza.",1,"Losange jaune = route prioritaire.","dir"],
+["sig","Il segnale raffigurato è posto all'inizio della strada con diritto di precedenza e ripetuto dopo ogni intersezione.",1,"Oui, il est répété après chaque carrefour.","dir"],
+["sig","Il segnale raffigurato indica la fine del diritto di precedenza.",1,"Losange barré = fin de la route prioritaire.","fdir"],
+["sig","Il segnale raffigurato vieta il transito ai pedoni.",0,"Sens interdit : interdit aux véhicules qui entrent de ce côté, pas aux piétons.","senso"],
+["sig","Il segnale raffigurato vieta l'accesso ai veicoli nel senso di marcia per cui è posto.",1,"Sens interdit = on ne peut pas entrer de ce côté.","senso"],
+["sig","Il segnale raffigurato vieta il transito in entrambi i sensi a tutti i veicoli.",1,"Cercle blanc bordé de rouge = circulation interdite dans les deux sens.","trans"],
+["sig","Il segnale raffigurato consente il transito ai pedoni.",1,"L'interdiction de transit vise les véhicules, pas les piétons.","trans"],
+["sig","Il segnale raffigurato vieta la fermata.",0,"Une seule barre = stationnement interdit ; l'arrêt bref reste permis.","sosta"],
+["sig","Il segnale raffigurato vieta la sosta ma consente la fermata.",1,"Exact : divieto di sosta, fermata permise.","sosta"],
+["sig","Il segnale raffigurato vieta sia la sosta sia la fermata.",1,"Croix (X) = arrêt ET stationnement interdits.","ferm"],
+["sig","Il segnale raffigurato vieta di superare la velocità indicata.",1,"Limite maximale : on peut rouler moins vite.","lim"],
+["sig","Il segnale raffigurato obbliga a procedere esattamente a 50 km/h.",0,"C'est un maximum, pas une vitesse obligatoire.","lim"],
+["sig","Il segnale raffigurato indica un pericolo diverso da quelli indicati con altri segnali.",1,"Triangle avec « ! » = altri pericoli (danger générique), souvent avec un panneau sous-titre.","per"],
+["sig","Fuori dai centri abitati i segnali di pericolo sono posti a circa 150 m dal punto di pericolo.",1,"150 m hors agglomération ; en ville la distance peut être plus courte."],
+["sig","Il segnale raffigurato obbliga a proseguire diritto.",1,"Cercle bleu avec flèche = obligation de direction.","obb"],
+["sig","I segnali di obbligo hanno forma circolare e fondo blu.",1,"Obligation = cercle bleu. Interdiction = cercle bordé de rouge. Danger = triangle."],
+["sig","Un pannello integrativo con un orario limita la validità del segnale a quelle ore.",1,"Les panneaux complémentaires précisent heures, distance, véhicules concernés."],
+["sig","Il pannello integrativo con una distanza indica dove inizia il pericolo o la prescrizione.",1,"Ex. « 150 m » = le danger commence dans 150 m."],
+["oriz","La striscia longitudinale continua non si può oltrepassare.",1,"Ligne continue = interdit de la franchir ou de rouler à cheval."],
+["oriz","La striscia longitudinale discontinua si può oltrepassare, per esempio per sorpassare.",1,"Ligne discontinue = franchissable si la manœuvre est sûre."],
+["oriz","Le strisce gialle possono indicare segnaletica temporanea di cantiere.",1,"Jaune = souvent provisoire (travaux), elle prime sur le blanc."],
+["oriz","Le strisce blu delimitano generalmente stalli di sosta a pagamento.",1,"Bleu = stationnement payant en général."],
+["oriz","Al segnale di STOP ci si deve fermare in corrispondenza della striscia di arresto.",1,"On s'arrête à la ligne d'arrêt."],
+["sem","Con la luce gialla fissa ci si deve fermare, a meno che non si sia troppo vicini per farlo in sicurezza.",1,"Orange fixe = arrêt, sauf si on ne peut plus s'arrêter sans danger."],
+["sem","La luce gialla lampeggiante obbliga a fermarsi.",0,"Orange clignotant = prudence, ralentir, respecter les priorités. Pas d'arrêt obligatoire."],
+["sem","Con il verde si può entrare nell'incrocio anche se è ingombro.",0,"Même au vert, on n'entre pas si on ne peut pas libérer le carrefour."],
+["sem","Con il semaforo rosso ci si deve fermare prima della striscia di arresto.",1,"Rouge = arrêt avant la ligne."],
+["sem","Le segnalazioni dell'agente del traffico prevalgono su quelle del semaforo.",1,"L'agent passe avant le feu et avant les panneaux."],
+["sem","L'agente con le braccia tese orizzontalmente equivale al rosso per chi arriva di fronte o da dietro.",1,"Bras tendus : stop pour ceux face à lui ou dans son dos, voie libre pour ceux sur les côtés."],
+["sem","L'agente con il braccio alzato verticalmente equivale alla luce gialla.",1,"Bras levé = orange : attention, on se prépare à s'arrêter."],
+["vel","In autostrada il limite massimo per le autovetture è 130 km/h.",1,"130 sur autoroute (sauf panneaux contraires)."],
+["vel","In caso di pioggia il limite in autostrada scende a 110 km/h.",1,"Pluie : 110 sur autoroute, 90 sur extraurbaine principale."],
+["vel","Nei centri abitati il limite generale è 50 km/h.",1,"50 en agglomération, sauf panneaux."],
+["vel","Sulle strade extraurbane secondarie il limite è 110 km/h.",0,"Extraurbane secondarie et locali : 90 km/h. 110 = extraurbana principale."],
+["vel","Per i primi tre anni dal conseguimento della patente il limite in autostrada è 100 km/h.",1,"Neopatentati : 100 sur autoroute, 90 sur extraurbaine principale."],
+["vel","Con nebbia e visibilità inferiore a 50 m il limite massimo è 50 km/h.",1,"Brouillard < 50 m de visibilité : 50 km/h max partout."],
+["vel","Il limite di velocità indica la velocità che bisogna sempre mantenere.",0,"C'est un maximum ; il faut adapter sa vitesse aux conditions."],
+["vel","La distanza di sicurezza deve aumentare con l'aumentare della velocità.",1,"Plus on va vite, plus il faut d'espace."],
+["vel","Lo spazio di arresto è la somma dello spazio di reazione e dello spazio di frenatura.",1,"Arrêt = réaction + freinage."],
+["vel","Con il fondo stradale bagnato lo spazio di frenatura diminuisce.",0,"Sur route mouillée, le freinage est plus long."],
+["vel","Se la velocità raddoppia, lo spazio di frenatura diventa circa quattro volte maggiore.",1,"Le freinage augmente avec le carré de la vitesse."],
+["vel","Il tempo di reazione aumenta con la stanchezza.",1,"Fatigue, alcool, médicaments = réaction plus lente."],
+["vel","La velocità deve essere ridotta in prossimità delle scuole.",1,"Ralentir près des écoles, des passages piétons, des enfants."],
+["prec","In assenza di segnali, all'incrocio si dà la precedenza ai veicoli che provengono da destra.",1,"Règle de base : priorité à droite."],
+["prec","Chi esce da un passo carrabile deve dare la precedenza.",1,"En sortant d'un garage ou d'une cour, on cède le passage à tous."],
+["prec","Si deve dare la precedenza ai veicoli di soccorso con sirena e lampeggiante blu.",1,"Toujours laisser passer les secours en mission d'urgence."],
+["prec","Entrando in una rotatoria si ha sempre la precedenza.",0,"En général on cède le passage à ceux qui sont déjà dans le giratoire (panneau dare precedenza)."],
+["prec","Si deve dare la precedenza ai pedoni che transitano sugli attraversamenti pedonali.",1,"Piétons sur le passage = priorité."],
+["sorp","Il sorpasso si effettua normalmente a sinistra.",1,"Dépassement à gauche, en règle générale."],
+["sorp","Si può sorpassare a destra un veicolo che ha segnalato di voler svoltare a sinistra e si è spostato verso il centro.",1,"C'est un des cas où on dépasse à droite."],
+["sorp","È vietato sorpassare in prossimità di un dosso.",1,"Pas de visibilité = pas de dépassement (dos-d'âne, virage)."],
+["sorp","È vietato sorpassare un veicolo fermo per consentire l'attraversamento ai pedoni.",1,"Interdit : un piéton peut sortir devant lui."],
+["sorp","Durante il sorpasso è consentito superare il limite di velocità.",0,"Jamais ; les limites valent aussi pendant le dépassement."],
+["sorp","Il conducente che viene sorpassato deve aumentare la velocità.",0,"Il doit faciliter le dépassement : ne pas accélérer, serrer à droite."],
+["sorp","Prima di sorpassare bisogna controllare che nessuno ci stia già sorpassando.",1,"Rétroviseurs et angle mort avant de déboîter."],
+["sorp","È vietato sorpassare in prossimità di un passaggio a livello senza barriere.",1,"Interdit près d'un passage à niveau sans barrières."],
+["sosta","La fermata è una sospensione temporanea della marcia per far salire o scendere persone.",1,"Fermata = arrêt bref, le conducteur reste disponible."],
+["sosta","La sosta è la sospensione della marcia protratta nel tempo, con possibilità di allontanamento del conducente.",1,"Sosta = stationnement."],
+["sosta","Si può sostare in doppia fila se il conducente resta a bordo.",0,"La double file est interdite."],
+["sosta","È vietata la sosta davanti ai passi carrabili.",1,"Interdit devant une entrée de garage."],
+["sosta","Sul marciapiede si può sostare se si lascia spazio sufficiente ai pedoni.",0,"Interdit sur le trottoir, sauf signalisation spéciale."],
+["sosta","È vietata la fermata in curva.",1,"Arrêt et stationnement interdits dans les virages."],
+["sosta","È vietata la sosta negli spazi riservati ai disabili senza il contrassegno.",1,"Réservé aux titulaires du contrassegno."],
+["sosta","Ci si può fermare sulle strisce pedonali per pochi secondi.",0,"Jamais, même quelques secondes."],
+["luci","Fuori dai centri abitati gli anabbaglianti devono essere accesi anche di giorno.",1,"Feux de croisement obligatoires de jour hors agglomération."],
+["luci","Gli abbaglianti vanno spenti quando si incrocia un altro veicolo.",1,"Feux de route éteints pour ne pas éblouir."],
+["luci","Di notte, su strade non illuminate, sono sufficienti le luci di posizione.",0,"Il faut les feux de croisement ou de route."],
+["luci","Il fendinebbia posteriore si può usare quando la visibilità è inferiore a 50 m.",1,"Antibrouillard arrière seulement si visibilité < 50 m."],
+["luci","Nei centri abitati l'uso del clacson è vietato, salvo i casi di pericolo immediato.",1,"Klaxon en ville uniquement en cas de danger immédiat."],
+["sic","La cintura di sicurezza va allacciata anche sui sedili posteriori.",1,"Obligatoire à toutes les places."],
+["sic","L'airbag sostituisce la cintura di sicurezza.",0,"L'airbag complète la ceinture, il ne la remplace pas."],
+["sic","I bambini di statura inferiore a 1,50 m devono usare un sistema di ritenuta adatto.",1,"Siège ou rehausseur jusqu'à 1,50 m."],
+["sic","Il seggiolino rivolto all'indietro sul sedile anteriore è vietato se l'airbag frontale è attivo.",1,"Il faut désactiver l'airbag passager."],
+["sic","Per i bambini sotto i 4 anni è obbligatorio il dispositivo antiabbandono.",1,"Dispositif anti-oubli obligatoire sous 4 ans."],
+["sic","La cintura non serve per brevi tragitti in città.",0,"Obligatoire sur tout trajet."],
+["pat","La patente B consente di guidare autoveicoli con massa massima autorizzata fino a 3,5 t.",1,"Jusqu'à 3,5 tonnes."],
+["pat","Con la patente B si possono trasportare al massimo 8 passeggeri oltre al conducente.",1,"9 places au total, conducteur compris."],
+["pat","Con la patente B si può trainare un rimorchio leggero fino a 750 kg.",1,"Remorque légère ≤ 750 kg."],
+["pat","La patente a punti parte con 20 punti.",1,"20 points au départ, jusqu'à 30 max."],
+["pat","Chi non commette infrazioni per 2 anni ottiene 2 punti in più, fino a un massimo di 30.",1,"Bonus de 2 points tous les 2 ans sans infraction."],
+["pat","Per i neopatentati (primi 3 anni) la perdita di punti è raddoppiata.",1,"Les 3 premières années, les points retirés doublent."],
+["pat","Il foglio rosa consente di guidare da soli.",0,"Avec le foglio rosa on conduit seulement avec un accompagnateur habilité."],
+["pat","La patente B è valida 10 anni per chi ha meno di 50 anni.",1,"10 ans avant 50 ans, puis plus court avec l'âge."],
+["inc","Chi è coinvolto in un incidente deve fermarsi.",1,"Obligation de s'arrêter et d'aider."],
+["inc","In caso di incidente con feriti bisogna prestare assistenza.",1,"Assistance obligatoire."],
+["inc","Fuori dai centri abitati il triangolo va posto ad almeno 50 m dal veicolo fermo.",1,"50 m minimum, visible à 100 m."],
+["inc","Al motociclista ferito si deve togliere subito il casco.",0,"Ne pas enlever le casque : risque pour la colonne vertébrale."],
+["inc","I feriti vanno spostati subito, anche se non c'è pericolo.",0,"On les déplace seulement s'il y a un danger (feu, trafic)."],
+["inc","Al ferito si possono dare bevande alcoliche per rianimarlo.",0,"Jamais d'alcool, et en général rien à boire."],
+["inc","La constatazione amichevole (CAI) si può compilare senza l'intervento degli agenti.",1,"Le constat amiable se remplit entre conducteurs."],
+["inc","Il giubbotto ad alta visibilità va indossato scendendo dal veicolo fuori dai centri abitati di notte o con scarsa visibilità.",1,"Gilet obligatoire dans ces cas (et sur la voie d'urgence)."],
+["alc","Per i neopatentati (primi 3 anni) e per chi ha meno di 21 anni il tasso alcolemico deve essere zero.",1,"Zéro alcool pour eux."],
+["alc","Per i conducenti esperti il limite del tasso alcolemico è 0,5 g/l.",1,"0,5 g/l pour les autres conducteurs B."],
+["alc","Il caffè fa smaltire l'alcol più velocemente.",0,"Seul le temps fait baisser l'alcoolémie."],
+["alc","L'alcol aumenta i tempi di reazione.",1,"Réflexes plus lents, vision réduite."],
+["alc","Alcuni farmaci possono ridurre l'attenzione alla guida.",1,"Lire la notice : certains médicaments endorment."],
+["alc","Se si ha sonno alla guida bisogna fermarsi e riposare.",1,"La seule solution : s'arrêter."],
+["alc","Aprire il finestrino è sufficiente per evitare il colpo di sonno.",0,"Ça ne suffit pas ; il faut s'arrêter."],
+["ass","L'assicurazione RCA è obbligatoria per circolare.",1,"Assurance responsabilité civile obligatoire."],
+["ass","L'assicurazione RCA copre i danni causati a terzi.",1,"Elle paie les dommages causés aux autres."],
+["ass","L'assicurazione RCA copre i danni al proprio veicolo.",0,"Non, il faut une garantie en plus (kasko)."],
+["ass","Il certificato di assicurazione deve essere esposto sul parabrezza.",0,"Plus d'obligation depuis 2015 : le contrôle est électronique."],
+["amb","Accelerazioni e frenate brusche aumentano i consumi.",1,"Conduite souple = moins de carburant."],
+["amb","Pneumatici sgonfi aumentano i consumi.",1,"Plus de frottement = plus de consommation."],
+["amb","Il portapacchi vuoto sul tetto non influisce sui consumi.",0,"Il augmente la résistance à l'air."],
+["amb","Usare marce alte a basso numero di giri riduce i consumi.",1,"Passer vite les rapports supérieurs."],
+["amb","È vietato tenere il motore acceso durante la sosta per far funzionare l'aria condizionata.",1,"Moteur à l'arrêt quand on stationne."],
+["veic","La profondità minima del battistrada per le autovetture è 1,6 mm.",1,"1,6 mm minimum."],
+["veic","L'aquaplaning è favorito da pneumatici usurati.",1,"Pneus usés + eau = aquaplaning."],
+["veic","Con pneumatici sgonfi la tenuta di strada migliora.",0,"Elle empire."],
+["veic","La pressione degli pneumatici va controllata a pneumatici freddi.",1,"Mesure à froid."],
+["veic","L'ABS impedisce il bloccaggio delle ruote in frenata.",1,"On garde la direction en freinant fort."],
+["veic","L'ABS riduce sempre lo spazio di frenatura.",0,"Pas toujours (ex. gravier, neige) ; son rôle est de garder la direction."],
+["veic","La forza centrifuga in curva aumenta con la velocità.",1,"Plus vite = plus de risque de sortir du virage."],
+["veic","Se si accende la spia rossa dell'olio durante la marcia occorre fermarsi appena possibile.",1,"Risque de casser le moteur."],
+["veic","La prima revisione di un'auto nuova si fa dopo 4 anni, poi ogni 2 anni.",1,"4 ans puis tous les 2 ans."]
+];
+
+const SG={
+stop:'<polygon points="30,3 70,3 97,30 97,70 70,97 30,97 3,70 3,30" fill="#d52b1e" stroke="#fff" stroke-width="3"/><text x="50" y="61" font-family="Barlow Condensed,Arial" font-weight="700" font-size="30" fill="#fff" text-anchor="middle">STOP</text>',
+dare:'<polygon points="6,10 94,10 50,92" fill="#fff" stroke="#d52b1e" stroke-width="8" stroke-linejoin="round"/>',
+dir:'<polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#333" stroke-width="2"/><polygon points="50,20 80,50 50,80 20,50" fill="#f6b800"/>',
+fdir:'<polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#333" stroke-width="2"/><polygon points="50,20 80,50 50,80 20,50" fill="#f6b800"/><line x1="24" y1="76" x2="76" y2="24" stroke="#222" stroke-width="7"/>',
+senso:'<circle cx="50" cy="50" r="46" fill="#d52b1e"/><rect x="18" y="42" width="64" height="16" fill="#fff"/>',
+trans:'<circle cx="50" cy="50" r="41" fill="#fff" stroke="#d52b1e" stroke-width="10"/>',
+sosta:'<circle cx="50" cy="50" r="41" fill="#0b4ea2" stroke="#d52b1e" stroke-width="10"/><line x1="22" y1="22" x2="78" y2="78" stroke="#d52b1e" stroke-width="9"/>',
+ferm:'<circle cx="50" cy="50" r="41" fill="#0b4ea2" stroke="#d52b1e" stroke-width="10"/><line x1="22" y1="22" x2="78" y2="78" stroke="#d52b1e" stroke-width="9"/><line x1="78" y1="22" x2="22" y2="78" stroke="#d52b1e" stroke-width="9"/>',
+lim:'<circle cx="50" cy="50" r="41" fill="#fff" stroke="#d52b1e" stroke-width="10"/><text x="50" y="63" font-family="Barlow Condensed,Arial" font-weight="700" font-size="38" fill="#111" text-anchor="middle">50</text>',
+per:'<polygon points="50,8 94,88 6,88" fill="#fff" stroke="#d52b1e" stroke-width="8" stroke-linejoin="round"/><rect x="46" y="38" width="8" height="28" fill="#111"/><rect x="46" y="71" width="8" height="8" fill="#111"/>',
+obb:'<circle cx="50" cy="50" r="46" fill="#0b4ea2"/><path d="M50 18 L72 44 H58 V82 H42 V44 H28 Z" fill="#fff"/>'};
+SG.curva='<polygon points="50,8 94,88 6,88" fill="#fff" stroke="#d52b1e" stroke-width="8" stroke-linejoin="round"/><path d="M42 78 V58 Q42 46 54 42 L58 40" fill="none" stroke="#111" stroke-width="7"/><path d="M54 32 L66 38 L56 48 Z" fill="#111"/>';
+SG.nosorp='<circle cx="50" cy="50" r="41" fill="#fff" stroke="#d52b1e" stroke-width="10"/><rect x="24" y="34" width="20" height="32" rx="5" fill="#d52b1e"/><rect x="56" y="34" width="20" height="32" rx="5" fill="#111"/>';
+SG.rot='<circle cx="50" cy="50" r="46" fill="#0b4ea2"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M50 22 A28 28 0 0 1 76 58"/><path d="M68 76 A28 28 0 0 1 26 62"/><path d="M24 44 A28 28 0 0 1 40 24"/></g><g fill="#fff"><path d="M80 52 L74 66 L66 54Z"/><path d="M26 70 L22 55 L35 60Z"/><path d="M44 16 L46 31 L34 26Z"/></g>';
+SG.lav='<polygon points="50,8 94,88 6,88" fill="#f6b800" stroke="#d52b1e" stroke-width="8" stroke-linejoin="round"/><circle cx="54" cy="44" r="5" fill="#111"/><path d="M40 78 L50 52 L60 62 M50 52 L42 60" stroke="#111" stroke-width="5" fill="none"/><path d="M58 78 h18 l-6 -10z" fill="#111"/>';
+const sg64=(k,l)=>`<div><svg viewBox="0 0 100 100">${SG[k]}</svg>${l}</div>`;
+
+// Illustrations (SVG, certaines animées)
+const car=(c,w,h)=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="#0005"/>`;
+const PIC={
+def:{t:"La route en coupe",s:`<svg viewBox="0 0 360 190" font-family="Barlow,sans-serif" font-size="12" fill="currentColor">
+<rect x="0" y="70" width="40" height="60" fill="#b9c0cc"/><rect x="320" y="70" width="40" height="60" fill="#b9c0cc"/>
+<rect x="40" y="76" width="30" height="54" fill="#c8b48a"/><rect x="290" y="76" width="30" height="54" fill="#c8b48a"/>
+<rect x="70" y="76" width="220" height="54" fill="#4a5162"/><line x1="180" y1="80" x2="180" y2="126" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+<g transform="translate(125 103)">${car('#0b4ea2',38,20)}</g><g transform="translate(235 103)">${car('#d52b1e',38,20)}</g>
+<g text-anchor="middle"><text x="0" y="58" text-anchor="start">marciapiede</text><text x="55" y="40">banchina</text><line x1="55" y1="44" x2="55" y2="74" stroke="currentColor"/><text x="125" y="58">corsia</text><text x="235" y="58">corsia</text><text x="305" y="40">banchina</text><line x1="305" y1="44" x2="305" y2="74" stroke="currentColor"/><text x="360" y="58" text-anchor="end">marciapiede</text></g>
+<path d="M70 140 v8 h220 v-8" fill="none" stroke="#0b4ea2" stroke-width="2"/><text x="180" y="166" text-anchor="middle" font-weight="600" fill="#0b4ea2">carreggiata (2 corsie)</text></svg>`,c:"La banchina et le trottoir ne font pas partie de la carreggiata."},
+sig:{t:"Les familles de panneaux",h:`<div class="sgrid">${sg64('per','Danger')}${sg64('curva','Virage')}${sg64('lav','Travaux (jaune = temporaire)')}${sg64('dare','Céder le passage')}${sg64('stop','STOP')}${sg64('dir','Route prioritaire')}${sg64('fdir','Fin de priorité')}${sg64('senso','Sens interdit')}${sg64('trans','Circulation interdite')}${sg64('nosorp','Dépassement interdit')}${sg64('lim','Vitesse max')}${sg64('sosta','Stationnement interdit')}${sg64('ferm','Arrêt interdit')}${sg64('obb','Tout droit obligatoire')}${sg64('rot','Giratoire')}</div>`},
+oriz:{t:"Les lignes au sol",s:`<svg viewBox="0 0 360 170" font-family="Barlow,sans-serif" font-size="13" fill="currentColor">
+<rect x="0" y="0" width="360" height="170" fill="#4a5162" rx="8"/>
+<line x1="20" y1="25" x2="200" y2="25" stroke="#fff" stroke-width="5"/><text x="212" y="30" fill="#fff">continue : interdit</text>
+<line x1="20" y1="65" x2="200" y2="65" stroke="#fff" stroke-width="5" stroke-dasharray="18 12"/><text x="212" y="70" fill="#fff">discontinue : permis</text>
+<line x1="20" y1="102" x2="200" y2="102" stroke="#f6b800" stroke-width="5"/><text x="212" y="107" fill="#fff">jaune : provisoire</text>
+<rect x="20" y="124" width="70" height="34" fill="none" stroke="#3d8bff" stroke-width="4"/><rect x="95" y="124" width="70" height="34" fill="none" stroke="#3d8bff" stroke-width="4"/><text x="212" y="146" fill="#fff">bleu : payant</text></svg>`,c:"Le jaune l'emporte sur le blanc quand il y a des travaux."},
+vel:{t:"Distance d'arrêt (valeurs approximatives)",h:'#SD#',c:"Jaune = distance parcourue pendant la réaction (≈ 1 s). Rouge = freinage. Quand la vitesse double, le freinage est multiplié par 4."},
+luci:{t:"Les voyants à connaître",s:`<svg viewBox="0 0 360 120" font-family="Barlow,sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+<g transform="translate(60 45)"><path d="M6 -18 C-22 -18 -22 18 6 18 Z" fill="#1d8a4e"/><path d="M12 -12 l18 6 M12 0 l18 6 M12 12 l18 6" stroke="#1d8a4e" stroke-width="4"/></g><text x="66" y="95">Croisement</text>
+<g transform="translate(180 45)"><path d="M6 -18 C-22 -18 -22 18 6 18 Z" fill="#2f6fe0"/><path d="M12 -12 h20 M12 0 h20 M12 12 h20" stroke="#2f6fe0" stroke-width="4"/></g><text x="186" y="95">Route (bleu)</text>
+<g transform="translate(295 45)"><path d="M-6 -18 C22 -18 22 18 -6 18 Z" fill="#e8860c"/><path d="M-12 -12 h-18 M-12 0 h-18 M-12 12 h-18" stroke="#e8860c" stroke-width="4"/><path d="M-24 -20 Q-16 0 -24 20" stroke="#e8860c" stroke-width="3" fill="none"/></g><text x="290" y="95">Antibrouillard arr.</text></svg>`,c:"Voyant rouge (huile, freins, température) : arrête-toi dès que possible. Orange : à faire vérifier."},
+veic:{t:"Usure du pneu",s:`<svg viewBox="0 0 360 140" font-family="Barlow,sans-serif" font-size="13" fill="currentColor">
+<path d="M30 40 h300 v60 h-300z" fill="#2a2e36"/>
+<g fill="var(--bg)">${[0,1,2,3,4,5,6].map(i=>`<rect x="${52+i*40}" y="40" width="14" height="${i<4?26:10}"/>`).join('')}</g>
+<path d="M66 40 v26" stroke="#f6b800" stroke-width="2"/><text x="40" y="25">neuf ≈ 8 mm</text><text x="210" y="25">minimum légal 1,6 mm</text>
+<text x="30" y="125">Rainures peu profondes = aquaplaning sur route mouillée</text></svg>`},
+alc:{t:"Taux d'alcool autorisé",h:`<div class="sd"><span>0 g/l</span><span>Moins de 21 ans, 3 premières années de permis, professionnels</span><span>0,5 g/l</span><span>Les autres conducteurs</span></div>`,c:"Café, eau froide, air frais : aucun effet. Seul le temps fait baisser l'alcool."}
+};
+const sdRows=()=>{const r=(v,mu)=>{const a=v/3.6,b=v*v/(254*mu);return[a,b]};const mx=220;return `<div class="sd">${[[50,.7,'50 sec'],[50,.4,'50 mouillé'],[90,.7,'90 sec'],[90,.4,'90 mouillé'],[130,.7,'130 sec'],[130,.4,'130 mouillé']].map(([v,m,l])=>{const[a,b]=r(v,m);return `<span>${l}</span><div><div class="b" style="width:${(a+b)/mx*100}%"><i style="width:${a/(a+b)*100}%"></i><i style="flex:1"></i></div><span class="mut">≈ ${Math.round(a+b)} m</span></div>`}).join('')}</div>`};
+
+// ---------- Vidéos animées (moteur image par image) ----------
+const kf=(t,K)=>{if(t<=K[0][0])return K[0].slice(1);for(let i=1;i<K.length;i++){if(t<=K[i][0]){const a=K[i-1],b=K[i],u=(t-a[0])/(b[0]-a[0]);return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u)}}return K[K.length-1].slice(1)};
+const vcar=(n,c)=>`<g data-e="${n}"><rect x="-10" y="-18" width="20" height="36" rx="5" fill="${c}" stroke="#0006"/><rect x="-7" y="-11" width="14" height="7" rx="2" fill="#d7e6ff"/><circle data-e="${n}L" cx="-8" cy="-16" r="3.6" fill="#ffae00" opacity="0"/><circle data-e="${n}R" cx="8" cy="-16" r="3.6" fill="#ffae00" opacity="0"/></g>`;
+const GR='<rect width="400" height="400" fill="#9fc07f"/>';
+const DL=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>`;
+const CROSS=GR+'<rect x="0" y="115" width="300" height="70" fill="#4a5162"/><rect x="115" y="0" width="70" height="300" fill="#4a5162"/>'+DL(0,150,115,150)+DL(185,150,300,150)+DL(150,0,150,115)+DL(150,185,150,300);
+const put=(e,x,y,r)=>e&&e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r||0).toFixed(1)})`);
+const blink=(e,on,t)=>e&&e.setAttribute('opacity',on&&Math.floor(t*3)%2===0?1:0);
+const op=(e,on)=>e&&e.setAttribute('opacity',on?1:0);
+const VID={
+prec1:{t:"Priorité à droite",d:8,vb:"0 0 300 300",bg:CROSS+vcar('r','#d52b1e')+vcar('b','#0b4ea2'),
+ f:(t,q)=>{const[a,b]=kf(t,[[0,330,132],[3.5,-40,132]]);put(q('r'),a,b,-90);const[c,d]=kf(t,[[0,167,330],[2,167,210],[4,167,210],[7,167,-40]]);put(q('b'),c,d,0)},
+ s:[[0,"Tu es la voiture bleue. Pas de panneau, pas de feu."],[2,"Une voiture arrive de ta droite : tu t'arrêtes."],[4,"Elle est passée : maintenant tu y vas."],[6.3,"Règle : priorité à droite."]]},
+prec2:{t:"Tourner à gauche",d:8.5,vb:"0 0 300 300",bg:CROSS+vcar('r','#d52b1e')+vcar('b','#0b4ea2'),
+ f:(t,q)=>{const[a,b]=kf(t,[[1.5,133,-40],[5.5,133,340]]);put(q('r'),a,b,180);const[c,d,r]=kf(t,[[0,167,330,0],[2,167,205,0],[4.6,167,205,0],[5.4,165,162,-25],[6,145,137,-70],[6.4,125,132,-90],[8.5,-40,132,-90]]);put(q('b'),c,d,r);blink(q('bL'),t<6.3,t)},
+ s:[[0,"Tu veux tourner à gauche : clignotant gauche."],[1.5,"Une voiture arrive en face et va tout droit."],[3,"Tu la laisses passer d'abord."],[4.6,"Voie libre : tu tournes à gauche."]]},
+stop:{t:"Le STOP",d:9,vb:"0 0 300 300",bg:GR+'<rect x="0" y="115" width="300" height="70" fill="#4a5162"/><rect x="115" y="185" width="70" height="115" fill="#4a5162"/>'+DL(0,150,300,150)+DL(150,185,150,300)+'<rect x="150" y="187" width="35" height="5" fill="#fff"/><g transform="translate(196 196) scale(.34)">'+SG.stop+'</g>'+vcar('r','#d52b1e')+vcar('b','#0b4ea2'),
+ f:(t,q)=>{const[a,b]=kf(t,[[3,-40,168],[6.5,340,168]]);put(q('r'),a,b,90);const[c,d,r]=kf(t,[[0,167,330,0],[2.5,167,208,0],[6.6,167,208,0],[7.1,172,184,40],[7.6,196,168,90],[9,340,168,90]]);put(q('b'),c,d,r);blink(q('bR'),t<7.6,t)},
+ s:[[0,"Panneau STOP : arrêt à la ligne, même si la route est vide."],[2.5,"Arrêt complet. Tu regardes à gauche et à droite."],[3.5,"Une voiture passe : tu attends."],[6.6,"C'est libre : clignotant et tu repars."]]},
+feu:{t:"Le feu tricolore",d:10,vb:"0 0 300 300",bg:CROSS+'<rect x="150" y="190" width="35" height="5" fill="#fff"/><rect x="203" y="250" width="5" height="40" fill="#333"/><rect x="194" y="190" width="24" height="64" rx="6" fill="#1c2230"/><circle data-e="lr" cx="206" cy="203" r="8" fill="#d52b1e"/><circle data-e="ly" cx="206" cy="222" r="8" fill="#f6b800"/><circle data-e="lg" cx="206" cy="241" r="8" fill="#22b35e"/>'+vcar('b','#0b4ea2'),
+ f:(t,q)=>{const s=t<3?'g':t<4.5?'y':t<8?'r':'g';q('lr').setAttribute('opacity',s==='r'?1:.18);q('ly').setAttribute('opacity',s==='y'?1:.18);q('lg').setAttribute('opacity',s==='g'?1:.18);const[c,d]=kf(t,[[0,167,330],[3,167,250],[4.2,167,212],[8,167,212],[10,167,-40]]);put(q('b'),c,d,0)},
+ s:[[0,"Vert : tu continues."],[3,"Orange fixe : tu as le temps de freiner, donc tu t'arrêtes."],[4.5,"Rouge : arrêt avant la ligne."],[8,"Vert : tu repars si le carrefour est libre."]]},
+rot:{t:"Le giratoire",d:9,vb:"0 0 300 300",bg:GR+'<rect x="115" y="0" width="70" height="300" fill="#4a5162"/><rect x="0" y="115" width="300" height="70" fill="#4a5162"/><circle cx="150" cy="150" r="75" fill="none" stroke="#4a5162" stroke-width="52"/><circle cx="150" cy="150" r="48" fill="#7fae64"/><path d="M152 262 h30" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"/>'+vcar('r','#d52b1e')+vcar('b','#0b4ea2'),
+ f:(t,q)=>{const R=(th)=>[150+75*Math.cos(th),150+75*Math.sin(th)];const th=Math.PI-0.7*t;const[a,b]=R(th);put(q('r'),a,b,th*180/Math.PI);
+  let x,y,r;if(t<4.1){[x,y,r]=kf(t,[[0,166,330,0],[2,166,266,0],[3.5,166,266,0],[4.1,168,228,60]])}else if(t<6.3){const u=1.3+(0.25-1.3)*(t-4.1)/2.2;[x,y]=R(u);r=u*180/Math.PI}else{[x,y,r]=kf(t,[[6.3,223,168.5,14],[6.9,250,167,90],[9,340,166,90]])}
+  put(q('b'),x,y,r);blink(q('bR'),t>5.2&&t<7,t)},
+ s:[[0,"Dans le giratoire, on tourne dans le sens inverse des aiguilles d'une montre."],[1.2,"Tu arrives : tu cèdes le passage à ceux qui sont déjà dans l'anneau."],[3.5,"C'est libre : tu entres."],[5.2,"Clignotant droit avant ta sortie."]]},
+sorp:{t:"Le dépassement",d:9,vb:"0 0 340 150",bg:GR+'<rect x="0" y="30" width="340" height="95" fill="#4a5162"/>'+DL(0,77,340,77)+'<g data-e="t"><rect x="-30" y="-13" width="60" height="26" rx="3" fill="#8a93a6"/><rect x="18" y="-11" width="10" height="22" rx="2" fill="#5d6577"/></g>'+vcar('b','#0b4ea2'),
+ f:(t,q)=>{const[a,b]=kf(t,[[0,90,100],[9,230,100]]);put(q('t'),a,b,0);const[c,d,r]=kf(t,[[0,20,100,90],[2.5,48,100,90],[3.2,90,80,65],[3.8,122,56,90],[6,232,56,90],[6.8,262,76,115],[7.4,290,100,90],[9,370,100,90]]);put(q('b'),c,d,r);blink(q('bL'),t>1.8&&t<3.8,t);blink(q('bR'),t>5.8&&t<7.4,t)},
+ s:[[0,"Un camion lent devant toi."],[1,"Rétroviseurs et angle mort : la voie de gauche est libre et visible."],[2.2,"Clignotant gauche, tu te déportes."],[3.8,"Tu dépasses sans dépasser la limite de vitesse."],[5.8,"Clignotant droit : tu reviens quand le camion est loin derrière."]]},
+brake:{t:"Distance d'arrêt : 50 contre 100 km/h",d:8,vb:"0 0 340 180",bg:GR+'<rect x="0" y="30" width="340" height="44" fill="#4a5162"/><rect x="0" y="112" width="340" height="44" fill="#4a5162"/><rect x="0" y="0" width="340" height="22" fill="#0007"/><text x="8" y="16" font-family="Barlow,sans-serif" font-size="13" fill="#fff">50 km/h</text><text x="8" y="104" font-family="Barlow,sans-serif" font-size="13" fill="#1c2230">100 km/h</text><line x1="30" y1="26" x2="30" y2="160" stroke="#fff" stroke-width="2"/><text data-e="dg" x="170" y="16" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="14" fill="#ffcf3a" opacity="0">DANGER !</text><rect data-e="y1" y="47" height="10" fill="#f6b800"/><rect data-e="r1" y="47" height="10" fill="#d52b1e"/><rect data-e="y2" y="129" height="10" fill="#f6b800"/><rect data-e="r2" y="129" height="10" fill="#d52b1e"/><text data-e="m1" x="200" y="92" font-family="Barlow,sans-serif" font-weight="700" font-size="14" fill="#1c2230" opacity="0">≈ 28 m</text><text data-e="m2" x="250" y="174" font-family="Barlow,sans-serif" font-weight="700" font-size="14" fill="#1c2230" opacity="0">≈ 84 m</text>'+vcar('c1','#0b4ea2')+vcar('c2','#d52b1e'),
+ f:(t,q)=>{const A=6.9,P=v=>{if(t<1)return 30-3*v*(1-t);if(t<2)return 30+3*v*(t-1);const u=Math.min(t-2,v/A);return 30+3*(v+v*u-A*u*u/2)};
+  [[13.9,'1',52],[27.8,'2',134]].forEach(([v,n,y])=>{const x=P(v),re=30+3*v;put(q('c'+n),x,y,90);const yy=q('y'+n),rr=q('r'+n);yy.setAttribute('x',30);yy.setAttribute('width',Math.max(0,Math.min(x,re)-30));rr.setAttribute('x',re);rr.setAttribute('width',Math.max(0,x-re));op(q('m'+n),t-2>=v/A)});op(q('dg'),t>=1&&t<2.2)},
+ s:[[0,"Deux voitures : en haut à 50 km/h, en bas à 100 km/h."],[1,"Danger ! Environ 1 seconde pour réagir (jaune)."],[2,"Puis le freinage (rouge), sur route sèche."],[4,"À 50 km/h : environ 28 m pour s'arrêter."],[6,"À 100 km/h : environ 84 m. Vitesse × 2, freinage × 4."]]},
+inc:{t:"Panne ou accident hors agglomération",d:12,vb:"0 0 340 160",bg:GR+'<rect x="0" y="40" width="340" height="72" fill="#4a5162"/>'+DL(0,76,340,76)+'<g data-e="tri" opacity="0" transform="translate(140 96)"><polygon points="0,-10 10,8 -10,8" fill="#fff" stroke="#d52b1e" stroke-width="3"/></g><g data-e="dist" opacity="0"><path d="M140 30 H290 M140 25 v10 M290 25 v10" stroke="#1c2230" stroke-width="2"/><text x="215" y="22" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="13" fill="#1c2230">au moins 50 m</text></g>'+vcar('b','#0b4ea2')+'<g data-e="p" opacity="0"><circle cx="0" cy="-14" r="5" fill="#6b4a2e"/><rect data-e="vest" x="-5" y="-9" width="10" height="16" rx="3" fill="#556"/></g><g data-e="ph" opacity="0"><rect x="226" y="124" width="104" height="28" rx="8" fill="#d52b1e"/><text x="278" y="143" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="14" fill="#fff">Appel 112</text></g>',
+ f:(t,q)=>{const[a,b]=kf(t,[[0,-40,94],[1.2,262,94],[1.6,290,96]]);put(q('b'),a,b,90);blink(q('bL'),t>1.6,t);blink(q('bR'),t>1.6,t);
+  const p=q('p');op(p,t>=3);const[x,y]=kf(t,[[3,292,124],[7,150,124],[7.6,150,124],[9.6,300,140]]);put(p,x,y,0);q('vest').setAttribute('fill',t>=3.3?'#e6ff2b':'#556');op(q('tri'),t>=7.3);op(q('dist'),t>=7.6);op(q('ph'),t>=10)},
+ s:[[0,"Ta voiture s'arrête sur une route hors agglomération."],[1.6,"Feux de détresse tout de suite."],[3,"Tu mets le gilet avant de sortir."],[4,"Tu poses le triangle derrière, à au moins 50 m."],[8,"Tu te mets en sécurité, hors de la route."],[10,"S'il y a des blessés : appelle le 112."]]}
+};
+const VK={prec:['prec1','prec2'],circ:['rot'],sig:['stop'],sem:['feu'],sorp:['sorp'],vel:['brake'],inc:['inc']};
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const vhtml=id=>{const v=VID[id];return `<div class="vid" data-v="${id}"><p class="vt">Vidéo : ${esc(v.t)}</p><div class="scr"><svg viewBox="${v.vb}">${v.bg}</svg><button class="pl" aria-label="Lecture">▶</button></div>
+ <div class="ctl"><button class="pp" aria-label="Lecture">▶</button><input type="range" min="0" max="${v.d}" step="0.05" value="0" aria-label="Avancer"><span class="tm">0:00 / ${mmss(v.d)}</span></div><p class="sub">${esc(v.s[0][1])}</p></div>`};
+const initVids=root=>root.querySelectorAll('.vid').forEach(el=>{
+ const v=VID[el.dataset.v],svg=el.querySelector('svg'),q=n=>svg.querySelector(`[data-e="${n}"]`),rg=el.querySelector('input'),pp=el.querySelector('.pp'),pl=el.querySelector('.pl'),tm=el.querySelector('.tm'),sb=el.querySelector('.sub');
+ let t=0,on=false,last=0;
+ const draw=()=>{v.f(t,q);rg.value=t;tm.textContent=`${mmss(t)} / ${mmss(v.d)}`;let s=v.s[0][1];for(const x of v.s)if(t>=x[0])s=x[1];if(sb.textContent!==s)sb.textContent=s};
+ const ui=()=>{pp.textContent=on?'❚❚':(t>=v.d?'↺':'▶');pl.style.display=(on||(t>0&&t<v.d))?'none':'';pl.textContent=t>=v.d?'↺':'▶'};
+ const loop=now=>{if(!on||!el.isConnected)return;t=Math.min(v.d,t+(now-last)/1000);last=now;draw();if(t>=v.d){on=false;ui();return}requestAnimationFrame(loop)};
+ const toggle=()=>{if(on){on=false}else{if(t>=v.d)t=0;on=true;last=performance.now();requestAnimationFrame(loop)}ui()};
+ pp.onclick=toggle;pl.onclick=toggle;rg.oninput=()=>{t=+rg.value;draw();ui()};draw();ui()});
+
+const C={
+def:["<b>Carreggiata</b> = chaussée, divisée en <b>corsie</b> (voies). La <b>banchina</b> (accotement) et le <b>marciapiede</b> (trottoir) n'en font pas partie.","<b>Corsia di emergenza</b> : à côté de la chaussée, pour les arrêts d'urgence et les secours.","Types de routes : <b>A</b> autostrada, <b>B</b> extraurbana principale, <b>C</b> extraurbana secondaria, <b>D</b> urbana di scorrimento, <b>E</b> urbana di quartiere, <b>F</b> locale.","<b>Centro abitato</b> : commence et finit avec les panneaux du nom de la localité.","<b>Intersezione a raso</b> = carrefour au même niveau ; <b>a livelli sfalsati</b> = ponts, pas de croisement.","<b>Passo carrabile</b> = entrée de garage ou de cour."],
+circ:["On roule à droite, près du bord droit, surtout en virage et sur un dos-d'âne.","Route à 2 voies à double sens : la voie de gauche sert seulement à dépasser.","Route à 3 voies à double sens : la voie du centre sert à dépasser ou à tourner à gauche ; jamais celle de gauche.","Pour tourner à gauche : clignotant, puis se placer près de l'axe de la route.","Autoroute : pas de demi-tour, pas de marche arrière, arrêt seulement en urgence. Interdite aux piétons, vélos, cyclomoteurs, machines agricoles.","On entre par la <b>corsia di accelerazione</b>, on sort par la <b>corsia di decelerazione</b>.","Téléphone en main interdit ; seulement mains-libres."],
+sig:["<b>Danger</b> : triangle pointe en haut, bord rouge. Hors agglomération, à environ 150 m du danger.","<b>Interdiction</b> : cercle bordé de rouge. <b>Obligation</b> : cercle bleu. <b>Indication</b> : rectangle.","<b>STOP</b> : arrêt toujours obligatoire, puis céder le passage.","<b>Dare precedenza</b> (triangle pointe en bas) : céder le passage, s'arrêter seulement si nécessaire.","<b>Losange jaune</b> : route prioritaire, répété après chaque carrefour.","Une barre = <b>sosta</b> interdite (l'arrêt bref reste permis). Croix = <b>fermata</b> aussi interdite.","Panneaux de direction : vert = autoroute, bleu = route extraurbaine, blanc = ville, marron = tourisme.","Fond jaune = signalisation temporaire (travaux), elle passe avant les autres.","<b>Pannelli integrativi</b> : précisent distance, longueur, horaires, véhicules concernés."],
+oriz:["Blanc = permanent ; jaune = provisoire (travaux) ou places réservées ; bleu = stationnement payant.","Ligne <b>continue</b> : interdit de la franchir ou de rouler dessus.","Ligne <b>discontinue</b> : on peut la franchir pour dépasser ou tourner.","Ligne double (continue + discontinue) : on suit celle qui est de ton côté.","Ligne d'arrêt continue au STOP et au feu ; triangles blancs au sol = céder le passage.","Flèches au sol : obligent à suivre la direction de la voie."],
+sem:["Rouge : arrêt avant la ligne.","Orange fixe : arrêt, sauf si tu es trop près pour t'arrêter sans danger.","Vert : on passe seulement si on peut libérer le carrefour.","Orange clignotant : prudence, on applique les priorités normales.","L'<b>agent</b> passe avant les feux et les panneaux.","Agent bras tendus à l'horizontale : arrêt pour ceux qui sont face à lui ou dans son dos.","Agent bras levé : comme l'orange, on se prépare à s'arrêter."],
+vel:["<b>130</b> autoroute (110 sous la pluie) · <b>110</b> extraurbaine principale (90 pluie) · <b>90</b> extraurbaine secondaire et locale · <b>50</b> en ville.","Les 3 premières années de permis : <b>100</b> sur autoroute, <b>90</b> sur extraurbaine principale.","Brouillard avec visibilité sous 50 m : <b>50 km/h</b> maximum partout.","La limite est un maximum : adapte ta vitesse à la pluie, la nuit, les écoles, les passages piétons.","Distance d'arrêt = réaction (≈ 1 s) + freinage. Le freinage grandit avec le carré de la vitesse.","Fatigue, alcool, médicaments : réaction plus lente, donc arrêt plus long."],
+prec:["Sans panneau ni feu : <b>priorité à droite</b>.","Pour tourner à gauche, on laisse passer les véhicules qui viennent en face.","On cède toujours aux secours avec sirène et gyrophare bleu.","On cède en sortant d'un garage, d'une cour ou d'un parking.","Piétons sur le passage piéton : ils passent avant.","Giratoire : en général on cède à ceux qui sont déjà dedans.","Méthode pour les schémas : regarde chaque véhicule ; celui qui n'a personne à sa droite passe en premier."],
+sorp:["On dépasse à <b>gauche</b>.","À droite seulement si le véhicule devant a mis le clignotant à gauche et s'est placé au centre.","Avant : rétroviseurs, angle mort, personne ne te dépasse déjà, assez d'espace pour revenir.","Interdit : virage ou dos-d'âne sans visibilité, ligne continue, panneau, passage à niveau sans barrières, véhicule arrêté pour laisser passer des piétons.","Pendant le dépassement, la limite de vitesse reste la même.","Si on te dépasse : ne pas accélérer, serrer à droite."],
+sosta:["<b>Arresto</b> : arrêt imposé par le trafic. <b>Fermata</b> : arrêt bref pour faire monter ou descendre. <b>Sosta</b> : stationnement, le conducteur peut s'éloigner.","Arrêt et stationnement interdits : virages, dos-d'âne, passages piétons, passages à niveau, carrefours, trottoirs, tunnels.","Stationnement interdit aussi : devant un passo carrabile, en double file, aux places handicapés sans carte, aux arrêts de bus.","On stationne parallèle au bord droit ; en sens unique, aussi à gauche.","Moteur éteint, frein à main serré ; en pente, une vitesse engagée."],
+luci:["<b>Anabbaglianti</b> (croisement) : obligatoires hors agglomération même de jour, la nuit et dans les tunnels.","<b>Abbaglianti</b> (route) : à éteindre quand on croise ou suit un véhicule ; interdits en ville bien éclairée.","Feux de position seuls : insuffisants la nuit pour rouler.","Antibrouillard arrière : seulement si la visibilité est sous 50 m.","Feux de détresse : véhicule arrêté en danger, ou pour signaler un ralentissement brusque.","Klaxon en ville : seulement en cas de danger immédiat."],
+sic:["Ceinture à toutes les places, même pour un trajet court. L'airbag ne la remplace pas.","Enfants de moins de 1,50 m : siège ou rehausseur adapté à leur taille et poids.","Siège bébé dos à la route à l'avant : seulement avec l'airbag passager désactivé.","Enfants de moins de 4 ans : dispositif anti-oubli obligatoire.","À bord : gilet haute visibilité et triangle."],
+pat:["Permis B : véhicules jusqu'à <b>3,5 t</b>, <b>8 passagers</b> maximum plus le conducteur, remorque jusqu'à <b>750 kg</b>.","Permis à 18 ans ; conduite accompagnée possible dès 17 ans.","<b>Foglio rosa</b> : on conduit seulement avec un accompagnateur habilité.","Validité : 10 ans avant 50 ans, puis 5 ans, 3 ans après 70 ans, 2 ans après 80 ans.","<b>20 points</b> au départ, jusqu'à 30 ; +2 points tous les 2 ans sans infraction. À zéro point, il faut repasser l'examen.","Les 3 premières années : points retirés doublés, zéro alcool, limites 100 / 90.","À bord : permis et carte grise (carta di circolazione / documento unico)."],
+inc:["S'arrêter, allumer les feux de détresse, mettre le gilet, poser le triangle.","Appeler les secours : 112 (ou 118).","Ne pas déplacer un blessé sauf danger (feu, trafic). Ne pas enlever le casque d'un motard.","Ne rien donner à boire, surtout pas d'alcool. Couvrir et rassurer.","Blessé inconscient qui respire : position latérale de sécurité.","Sans blessés : remplir le <b>constat amiable (CAI)</b>, puis libérer la route."],
+alc:["Limite : <b>0,5 g/l</b> ; <b>0</b> pour les moins de 21 ans et les 3 premières années de permis.","L'alcool ralentit les réflexes, réduit le champ de vision et donne une fausse confiance.","Café, eau froide : aucun effet. Seul le temps fait baisser l'alcool.","Certains médicaments endorment : lis la notice.","Fatigue : pause toutes les 2 heures environ ; si tu as sommeil, arrête-toi."],
+ass:["L'<b>RCA</b> est obligatoire : elle paie les dommages causés aux autres (y compris aux passagers).","Elle ne paie pas les dommages à ta propre voiture : il faut une garantie en plus (kasko).","Plus de vignette sur le pare-brise depuis 2015 : le contrôle est électronique.","Rouler sans assurance : amende et saisie du véhicule.","Bonus-malus : ta classe change selon les accidents dont tu es responsable."],
+amb:["Conduite souple : peu d'accélérations et de freinages brusques.","Monter vite les rapports, rouler à bas régime.","Pneus bien gonflés, véhicule entretenu, pas de poids inutile, coffre de toit retiré.","Climatisation avec modération ; à grande vitesse, fenêtres fermées.","Moteur éteint pendant le stationnement."],
+veic:["Pneus : bande de roulement d'au moins <b>1,6 mm</b> ; pression contrôlée à froid.","Aquaplaning (pneus usés, eau, vitesse) : lever le pied, tenir le volant droit, ne pas freiner fort.","<b>ABS</b> : les roues ne se bloquent pas, tu peux diriger en freinant fort.","En virage, la force centrifuge augmente avec la vitesse.","Amortisseurs usés = moins bonne tenue de route.","Contrôle technique (<b>revisione</b>) : 4 ans après l'achat, puis tous les 2 ans."]};
+const YT={def:"patente B definizioni stradali",circ:"patente B norme di circolazione autostrada",sig:"patente B segnali stradali spiegati",oriz:"patente B segnaletica orizzontale",sem:"patente B semafori agente del traffico",vel:"patente B distanza di sicurezza spazio di frenatura",prec:"patente B precedenze incroci esercizi",sorp:"patente B sorpasso regole",sosta:"patente B fermata e sosta",luci:"patente B luci e spie",sic:"patente B cinture seggiolini",pat:"patente B patente a punti",inc:"patente B incidenti primo soccorso",alc:"patente B alcol e guida",ass:"patente B assicurazione RCA",amb:"patente B consumi inquinamento",veic:"patente B pneumatici ABS stabilità"};
+const sign=k=>k?`<svg class="sign" viewBox="0 0 100 100" role="img" aria-label="panneau">${SG[k]}</svg>`:'';
+
+const W=[
+["Définitions & circulation",["def","circ"],"Apprends le vocabulaire (onglet Lexique) : c'est la base de tout le reste."],
+["Panneaux de danger et d'interdiction",["sig"],"Apprends les formes : triangle = danger, cercle rouge = interdiction."],
+["Obligation, priorité, marquage au sol",["sig","oriz"],"Cercle bleu = obligation, losange jaune = priorité."],
+["Feux, agents, panneaux d'indication",["sem","sig"],"L'agent passe avant le feu, le feu avant les panneaux."],
+["Révision panneaux + 1re simulation",["sig","oriz","sem"],"Dimanche : 1re simulation. Plus de 3 erreurs, c'est normal à ce stade."],
+["Vitesse & distance de sécurité",["vel"],"Retiens les limites : 130 / 110 / 90 / 50, et 100 / 90 les 3 premières années."],
+["Priorités & dépassement",["prec","sorp"],"Fais des schémas d'intersections sur papier."],
+["Arrêt, stationnement, feux du véhicule",["sosta","luci"],"Cette semaine : inscris-toi à l'examen (autoscuola ou Motorizzazione). Ensuite tu as 6 mois et 2 tentatives."],
+["Sécurité, permis & points",["sic","pat"],"Chiffres à connaître : 3,5 t, 8 passagers, 750 kg, 20 → 30 points."],
+["Accidents, alcool, assurance, environnement",["inc","alc","ass","amb"],"Zéro alcool les 3 premières années."],
+["Véhicule + grande révision",["veic"],"1 simulation par jour à partir de maintenant."],
+["Simulations : objectif 2 erreurs max",[],"Si un thème revient dans tes erreurs, refais-le en quiz."],
+["Semaine de l'examen",[],"Repos la veille. Le jour J : lis chaque mot (sempre, mai, solo…)."]];
+
+const LEX=[["carreggiata","chaussée"],["corsia","voie"],["banchina","accotement"],["marciapiede","trottoir"],["incrocio / intersezione","carrefour"],["rotatoria","giratoire"],["precedenza","priorité"],["dare la precedenza","céder le passage"],["sorpasso / sorpassare","dépassement / dépasser"],["fermata","arrêt bref"],["sosta","stationnement"],["arresto","arrêt (dû au trafic)"],["divieto / vietato","interdiction / interdit"],["obbligo / obbligatorio","obligation / obligatoire"],["consentito","permis, autorisé"],["pericolo","danger"],["dosso","dos-d'âne, sommet de côte"],["curva","virage"],["passaggio a livello","passage à niveau"],["attraversamento pedonale","passage piéton"],["senso unico / doppio senso","sens unique / double sens"],["centro abitato","agglomération"],["extraurbana","hors agglomération"],["svoltare","tourner"],["immettersi","s'insérer"],["inversione di marcia","demi-tour"],["retromarcia","marche arrière"],["abbaglianti","feux de route"],["anabbaglianti","feux de croisement"],["luci di posizione","feux de position"],["fendinebbia","antibrouillard"],["pneumatico","pneu"],["battistrada","bande de roulement"],["spazio di frenatura","distance de freinage"],["tasso alcolemico","taux d'alcoolémie"],["ferito / soccorso","blessé / secours"],["foglio rosa","autorisation d'apprentissage"],["neopatentato","jeune conducteur"],["sempre / mai","toujours / jamais (piège !)"],["solo / soltanto","seulement (piège !)"],["anche","aussi, même"]];
+
+let S={start:null,done:{},err:[],st:{},ex:[]};
+try{const r=localStorage.getItem('patB');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('patB',JSON.stringify(S))}catch(e){}};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+if(!S.start){S.start=iso(new Date());save()}
+const dayIdx=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((t-parse(S.start))/864e5)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+const weak=()=>{let b=null,bv=2;for(const k in CAT){const s=S.st[k];if(s&&s[1]>=4){const v=s[0]/s[1];if(v<bv){bv=v;b=k}}}return b};
+const rec=(i,ok)=>{const c=Q[i][0];S.st[c]=S.st[c]||[0,0];S.st[c][1]++;if(ok)S.st[c][0]++;if(!ok&&!S.err.includes(i))S.err.push(i);if(ok)S.err=S.err.filter(x=>x!==i);save()};
+
+const TABS=[["oggi","Aujourd'hui",'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="2"/>'],["quiz","Quiz",'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5" fill="none" stroke="currentColor" stroke-width="2"/>'],["esame","Examen",'<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 2h4" fill="none" stroke="currentColor" stroke-width="2"/>'],["errori","Erreurs",'<path d="M12 3 22 20H2z M12 10v4M12 17v.5" fill="none" stroke="currentColor" stroke-width="2"/>']];
+TABS.splice(1,0,["cours","Cours",'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-3a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h4z" fill="none" stroke="currentColor" stroke-width="2"/>']);
+let copen=[];
+let tab='oggi',timer=null;
+const nav=document.getElementById('nav');
+const drawNav=()=>{nav.innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?'on':''}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('')};
+nav.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+const go=t=>{tab=t;if(timer){clearInterval(timer);timer=null}drawNav();scrollTo(0,0);({oggi,quiz,esame,errori,cours})[t]()};
+
+function oggi(){
+ const d=dayIdx(),w=Math.min(12,Math.max(0,Math.floor(d/7))),wd=d%7,before=d<0,after=d>90;
+ const ndone=Object.keys(S.done).length;const wk=W[w];const late=w>=10;
+ const wl=weak();
+ const tasks=before?["Le programme commence le "+parse(S.start).toLocaleDateString('fr-FR')+"."]:after?["Programme terminé. Continue 1 simulation par jour jusqu'à l'examen."]:(late||wd===6)?
+  ["Simulation d'examen : 30 questions en 20 minutes (onglet Examen).","Revois toutes tes erreurs (onglet Erreurs).",wl?`Une série de quiz sur ton point faible : ${CAT[wl]}.`:"Une série de quiz « Tout »."]:
+  [`Théorie, 15 min : lis la fiche « ${wk[1].map(c=>CAT[c]).join(' / ')} » dans l'onglet Cours.`,"Quiz du thème ici, 2 séries de 10 questions (20 min).","Revois tes erreurs (10 min)."];
+ const today=!before&&!after;
+ app.innerHTML=`<section class="card">
+  <p class="mut">${today?`Semaine ${w+1} sur 13 · jour ${wd+1}`:'Programme de 13 semaines'}</p>
+  <h2 class="big">${today?esc(wk[0]):'Patente B'}</h2>
+  <ol class="task">${tasks.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+  ${today?`<p class="mut" style="margin-top:10px">Conseil : ${esc(wk[2])}</p><div class="row" style="margin-top:12px">
+  ${wk[1].length&&!late&&wd!==6?`<button class="grow" id="gc">Lire la fiche</button><button class="pri grow" id="gq">Quiz du thème</button>`:`<button class="pri grow" id="ge">Simulation</button>`}
+  <button class="grow" id="dn">${S.done[d]?'✓ Fait':'Marquer fait'}</button></div>`:''}
+ </section>
+ <section class="card"><div class="row"><h3 class="grow" style="font-size:22px">Progression</h3><span class="mut">${ndone} / 91 jours</span></div>
+  <div class="bar" style="margin-top:8px"><i style="width:${Math.round(ndone/91*100)}%"></i></div>
+  <div class="dots">${Array.from({length:91},(_,i)=>`<span class="${S.done[i]?'d':''} ${i===d?'t':''}" title="Jour ${i+1}"></span>`).join('')}</div>
+  ${S.ex.length?`<p class="mut" style="margin-top:12px">Dernières simulations : ${S.ex.slice(-5).map(x=>`${x.e} err.`).join(' · ')}</p>`:''}
+ </section>
+ <section class="card"><h3 style="font-size:22px">Les 13 semaines</h3><div style="margin-top:8px">${W.map((x,i)=>`<div class="wk ${i===w&&today?'now':''}"><b>S${i+1}</b><div>${esc(x[0])}<div class="mut">${x[1].map(c=>CAT[c]).join(' · ')||'Simulations'}</div></div></div>`).join('')}</div></section>
+ <section class="card"><label class="mut" for="sd">Date de début du programme</label><div class="row" style="margin-top:6px"><input type="date" id="sd" value="${S.start}"><span class="mut">Exam visé : vers le ${(()=>{const x=parse(S.start);x.setDate(x.getDate()+90);return x.toLocaleDateString('fr-FR')})()}</span></div></section>`;
+ const g=id=>document.getElementById(id);
+ g('gq')&&(g('gq').onclick=()=>{qsel=wk[1].slice();go('quiz')});
+ g('ge')&&(g('ge').onclick=()=>go('esame'));
+ g('gc')&&(g('gc').onclick=()=>{copen=wk[1].slice();go('cours')});
+ g('dn')&&(g('dn').onclick=()=>{S.done[d]?delete S.done[d]:S.done[d]=1;save();oggi()});
+ g('sd').onchange=e=>{if(e.target.value){S.start=e.target.value;save();oggi()}};
+}
+
+let qsel=[],run=null;
+function quiz(){
+ if(!run){
+  app.innerHTML=`<section class="card"><h2 class="big">Quiz par thème</h2><p class="mut">Choisis un ou plusieurs thèmes. Séries de 10 questions vrai / faux.</p>
+  <div class="chips" style="margin-top:12px">${Object.keys(CAT).map(k=>{const s=S.st[k];return `<button data-c="${k}" class="${qsel.includes(k)?'on':''}">${CAT[k]}${s?` · ${Math.round(s[0]/s[1]*100)}%`:''}</button>`}).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="grow" id="all">Tout</button><button class="pri grow" id="go">Commencer</button></div></section>`;
+  app.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;qsel=qsel.includes(c)?qsel.filter(x=>x!==c):[...qsel,c];quiz()};
+  const start=cats=>{const pool=Q.map((q,i)=>i).filter(i=>!cats.length||cats.includes(Q[i][0]));run={l:shuffle(pool).slice(0,10),i:0,ok:0,a:null,mode:'quiz'};quiz()};
+  document.getElementById('all').onclick=()=>start([]);
+  document.getElementById('go').onclick=()=>start(qsel);
+  return}
+ step(run,quiz);
+}
+function step(r,again){
+ if(r.i>=r.l.length){app.innerHTML=`<section class="card"><p class="mut">Série terminée</p><div class="res">${r.ok} / ${r.l.length}</div><p>${r.ok===r.l.length?'Parfait.':'Les questions ratées sont dans l\'onglet Erreurs.'}</p><div class="row" style="margin-top:12px"><button class="pri grow" id="re">Nouvelle série</button></div></section>`;
+  document.getElementById('re').onclick=()=>{if(r.mode==='quiz')run=null;else erun=null;again()};return}
+ const n=r.l[r.i],q=Q[n];
+ app.innerHTML=`<section class="card"><div class="row"><span class="mut grow">${CAT[q[0]]}</span><span class="mut">${r.i+1} / ${r.l.length}</span></div>
+ ${sign(q[4])}<p class="q">${esc(q[1])}</p>
+ <div class="vf"><button class="v" data-a="1">VERO</button><button class="f" data-a="0">FALSO</button></div><div id="fb"></div></section>`;
+ app.querySelector('.vf').onclick=e=>{const b=e.target.closest('button');if(!b||r.a!==null)return;r.a=+b.dataset.a;const ok=r.a===q[2];if(ok)r.ok++;rec(n,ok);b.classList.add('sel');
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?'Juste':'Faux'} — la réponse est ${q[2]?'VERO':'FALSO'}.</b><br>${esc(q[3])}</div><button class="pri" style="width:100%;margin-top:12px" id="nx">Suivante</button>`;
+  document.getElementById('nx').onclick=()=>{r.i++;r.a=null;again()}};
+}
+
+let ex=null;
+function esame(){
+ if(!ex){
+  app.innerHTML=`<section class="card"><h2 class="big">Simulation d'examen</h2><p>30 questions vrai / faux, 20 minutes, 3 erreurs maximum. Tu peux revenir sur une question avant de terminer, comme à la Motorizzazione.</p>
+  <button class="pri" style="width:100%;margin-top:12px" id="st">Commencer</button>
+  ${S.ex.length?`<h3 style="margin-top:18px;font-size:20px">Historique</h3>${S.ex.slice(-8).reverse().map(x=>`<div class="wk"><b style="color:${x.e<=3?'var(--ok)':'var(--red)'}">${x.e}</b><div>erreurs · ${esc(x.d)}<div class="mut">${x.e<=3?'Réussi':'Échoué'}</div></div></div>`).join('')}`:''}</section>`;
+  document.getElementById('st').onclick=()=>{ex={l:shuffle(Q.map((q,i)=>i)).slice(0,30),a:{},c:0,t:1200,end:false};esame()};return}
+ if(ex.end)return result();
+ const n=ex.l[ex.c],q=Q[n],m=Math.floor(ex.t/60),s=ex.t%60;
+ app.innerHTML=`<section class="card"><div class="row"><span class="timer ${ex.t<120?'low':''} grow" id="tm">${m}:${String(s).padStart(2,'0')}</span><span class="mut">${Object.keys(ex.a).length} / 30 répondues</span></div>
+ <div class="grid30">${ex.l.map((x,i)=>`<button data-i="${i}" class="${ex.a[i]!==undefined?'a':''} ${i===ex.c?'c':''}">${i+1}</button>`).join('')}</div>
+ ${sign(q[4])}<p class="q">${ex.c+1}. ${esc(q[1])}</p>
+ <div class="vf"><button class="v ${ex.a[ex.c]===1?'sel':''}" data-a="1">VERO</button><button class="f ${ex.a[ex.c]===0?'sel':''}" data-a="0">FALSO</button></div>
+ <div class="row" style="margin-top:14px"><button class="grow" id="pv">◀</button><button class="grow" id="nx">▶</button><button class="pri grow" id="fin">Terminer</button></div></section>`;
+ app.querySelector('.grid30').onclick=e=>{const b=e.target.closest('button');if(b){ex.c=+b.dataset.i;esame()}};
+ app.querySelector('.vf').onclick=e=>{const b=e.target.closest('button');if(!b)return;ex.a[ex.c]=+b.dataset.a;if(ex.c<29)ex.c++;esame()};
+ document.getElementById('pv').onclick=()=>{if(ex.c>0){ex.c--;esame()}};
+ document.getElementById('nx').onclick=()=>{if(ex.c<29){ex.c++;esame()}};
+ const fin=document.getElementById('fin');fin.onclick=()=>{if(fin.dataset.k){finish()}else{fin.dataset.k=1;fin.textContent=Object.keys(ex.a).length<30?'Sûr ? (vides = erreurs)':'Confirmer'}};
+ if(!timer)timer=setInterval(()=>{ex.t--;const el=document.getElementById('tm');if(el){el.textContent=`${Math.floor(ex.t/60)}:${String(ex.t%60).padStart(2,'0')}`;el.classList.toggle('low',ex.t<120)}if(ex.t<=0)finish()},1000);
+}
+function finish(){if(timer){clearInterval(timer);timer=null}ex.end=true;let e=0;ex.l.forEach((n,i)=>{const ok=ex.a[i]===Q[n][2];if(!ok)e++;rec(n,ok)});ex.e=e;S.ex.push({e,d:new Date().toLocaleDateString('fr-FR')});save();result()}
+function result(){
+ const wrong=ex.l.map((n,i)=>[n,i]).filter(([n,i])=>ex.a[i]!==Q[n][2]);
+ app.innerHTML=`<section class="card"><p class="mut">Résultat</p><div class="res" style="color:${ex.e<=3?'var(--ok)':'var(--red)'}">${ex.e<=3?'Réussi':'Échoué'}</div><p class="big" style="font-family:'Barlow Condensed'">${ex.e} erreur${ex.e>1?'s':''} sur 30</p>
+ ${wrong.map(([n,i])=>`<div class="fb bad">${sign(Q[n][4])}<b>${i+1}. ${esc(Q[n][1])}</b><br>Réponse : ${Q[n][2]?'VERO':'FALSO'}${ex.a[i]===undefined?' (pas répondu)':''}. ${esc(Q[n][3])}</div>`).join('')}
+ <button class="pri" style="width:100%;margin-top:14px" id="ag">Retour</button></section>`;
+ document.getElementById('ag').onclick=()=>{ex=null;esame()};
+}
+
+let erun=null;
+function errori(){
+ if(!erun){
+  app.innerHTML=`<section class="card"><h2 class="big">Tes erreurs</h2><p class="mut">${S.err.length} question${S.err.length>1?'s':''} à revoir. Une bonne réponse la retire de la liste.</p>
+  ${S.err.length?`<button class="pri" style="width:100%;margin-top:12px" id="rv">Revoir mes erreurs</button>`:'<p>Rien à revoir pour l\'instant.</p>'}
+  ${Object.keys(S.st).length?`<h3 style="margin-top:18px;font-size:20px">Réussite par thème</h3>${Object.keys(CAT).filter(k=>S.st[k]).map(k=>{const p=Math.round(S.st[k][0]/S.st[k][1]*100);return `<div style="margin-top:10px"><div class="row"><span class="grow">${CAT[k]}</span><span class="mut">${p}%</span></div><div class="bar"><i style="width:${p}%;background:${p>=90?'var(--ok)':p>=70?'var(--blue)':'var(--red)'}"></i></div></div>`}).join('')}`:''}
+  ${S.err.length||Object.keys(S.st).length?`<button style="width:100%;margin-top:16px" id="rz">Remettre les statistiques à zéro</button>`:''}</section>`;
+  const rv=document.getElementById('rv');rv&&(rv.onclick=()=>{erun={l:shuffle(S.err).slice(0,15),i:0,ok:0,a:null,mode:'err'};errori()});
+  const rz=document.getElementById('rz');rz&&(rz.onclick=()=>{if(rz.dataset.k){S.err=[];S.st={};S.ex=[];save();errori()}else{rz.dataset.k=1;rz.textContent='Confirmer la remise à zéro'}});return}
+ step(erun,errori);
+}
+
+function cours(){
+ const fiche=k=>{const p=PIC[k];const pic=p?`<div class="pic">${p.tag?'<span class="tag">Animation</span>':''}${p.s||(p.h==='#SD#'?sdRows():p.h)}</div><p class="cap"><b>${esc(p.t)}.</b> ${p.c?esc(p.c):''}</p>`:'';
+  return `<details class="fi" data-k="${k}" ${copen.includes(k)?'open':''}><summary>${CAT[k]}${VK[k]?`<span class="tag" style="margin:0">${VK[k].length>1?VK[k].length+' vidéos':'vidéo'}</span>`:''}</summary><div class="in">${(VK[k]||[]).map(vhtml).join('')}${pic}<ul class="pts">${C[k].map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="row"><button class="pri grow" data-q="${k}">Quiz sur ce thème</button></div>
+  <a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(YT[k])}" target="_blank" rel="noopener">▶ Vidéos sur ce thème (YouTube)</a></div></details>`};
+ app.innerHTML=`<section class="card"><h2 class="big">Les points clés</h2><p class="mut">Une fiche par thème, avec schémas et animations. Lis la fiche, puis fais le quiz du thème.</p></section>
+ ${Object.keys(CAT).map(fiche).join('')}
+ <section class="card"><h3 style="font-size:22px">Les mots pièges</h3><p><b>sempre</b> (toujours), <b>mai</b> (jamais), <b>solo / soltanto</b> (seulement), <b>in ogni caso</b> (dans tous les cas) : une phrase avec ces mots est souvent fausse, car il existe presque toujours une exception. Lis la question jusqu'au bout.</p></section>
+ <section class="card"><h2 class="big">Lexique italien – français</h2><p class="mut">Les mots qui reviennent dans les quiz. Attention aux pièges : <b>sempre, mai, solo, anche</b> changent tout.</p>
+ <div class="lex" style="margin-top:10px">${LEX.map(x=>`<div>${esc(x[0])}</div><div>${esc(x[1])}</div>`).join('')}</div></section>
+ <section class="card"><h3 style="font-size:22px">À compléter</h3><p>Cette appli contient ${Q.length} questions d'entraînement. Le vrai examen pioche dans la banque officielle du Ministère (plus de 7 000 questions) : fais aussi des fiches sur l'appli ou le site de ton autoscuola.</p></section>`;
+ initVids(app);
+ app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{qsel=[b.dataset.q];run=null;go('quiz')});
+ app.querySelectorAll('details.fi').forEach(d=>d.ontoggle=()=>{const k=d.dataset.k;copen=d.open?[...new Set([...copen,k])]:copen.filter(x=>x!==k)});
+ if(copen.length){const f=app.querySelector('details.fi[open]');f&&f.scrollIntoView({block:'start'})}
+}
+drawNav();oggi();
+}
+</script>
+</body>
+</html>
