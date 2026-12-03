@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Configurer (télécharge JUCE 8)
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+        run: cmake -S . -B build -A x64
       - name: Compiler
         run: cmake --build build --config Release --parallel
       - name: Préparer le VST3
