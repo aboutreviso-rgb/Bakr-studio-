@@ -129,6 +129,29 @@ target_link_libraries(BAKR_CASQUE
     PRIVATE juce::juce_audio_utils juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 
+# BAKR REVERB TIME : calcul des temps de reverb / delay en rythme
+juce_add_plugin(BAKR_REVERBTIME
+    COMPANY_NAME "BAKR"
+    PLUGIN_MANUFACTURER_CODE Bakr
+    PLUGIN_CODE Brvt
+    FORMATS VST3
+    PRODUCT_NAME "BAKR REVERB TIME"
+    IS_SYNTH FALSE
+    NEEDS_MIDI_INPUT FALSE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    VST3_CATEGORIES Fx Tools)
+juce_generate_juce_header(BAKR_REVERBTIME)
+target_sources(BAKR_REVERBTIME PRIVATE Plugins/ReverbTime/ReverbTime.cpp ${COMMON_SOURCES})
+target_compile_options(BAKR_REVERBTIME PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+target_compile_definitions(BAKR_REVERBTIME PUBLIC
+    JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0)
+target_link_libraries(BAKR_REVERBTIME
+    PRIVATE juce::juce_audio_utils juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+
 # Outil de test (captures d'écran + test audio), pas compilé pour Windows
 option(BAKR_SNAP "Construire l'outil de capture" OFF)
 if(BAKR_SNAP)
@@ -154,4 +177,9 @@ if(BAKR_SNAP)
     target_sources(Test_Casque PRIVATE Tools/TestCasque.cpp Plugins/Casque/Casque.cpp ${COMMON_SOURCES})
     target_compile_definitions(Test_Casque PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="BAKR CASQUE")
     target_link_libraries(Test_Casque PRIVATE juce::juce_audio_utils juce::juce_dsp)
+    juce_add_console_app(Test_ReverbTime PRODUCT_NAME "Test_ReverbTime")
+    juce_generate_juce_header(Test_ReverbTime)
+    target_sources(Test_ReverbTime PRIVATE Tools/TestReverbTime.cpp Plugins/ReverbTime/ReverbTime.cpp ${COMMON_SOURCES})
+    target_compile_definitions(Test_ReverbTime PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="BAKR REVERB TIME")
+    target_link_libraries(Test_ReverbTime PRIVATE juce::juce_audio_utils juce::juce_dsp)
 endif()

@@ -1,0 +1,22 @@
+BAKR REVERB TIME - temps de reverb et de delay en rythme avec ton morceau
+========================================================================
+
+Mets-le n'importe ou (par ex. sur le Master) : il ne change pas le son, il calcule.
+
+TEMPO
+  BPM DE FL STUDIO (allume) : le tempo du projet est lu automatiquement (lance la lecture une fois).
+  Sinon : tourne le bouton BPM, ou clique plusieurs fois sur TAP au rythme du morceau.
+  RYTHME : Normal, Pointe (x1.5, plus "balance"), Triolet (x2/3, feeling ternaire / Afro).
+
+REVERBS (de la plus petite au grand hall)
+  Ambiance serree (1/8), Petite piece (1/4), Chambre (1/4 pointee), Grande piece (1/2),
+  Plate (1/2 pointee), Hall (1 mesure), Grand hall (2 mesures).
+  PRE-DELAI : le temps avant que la reverb commence (la voix reste devant et claire).
+  DECAY     : la duree de la reverb a regler dans ta reverb (Fruity Reeverb 2 : "Decay").
+  TOTAL     : pre-delai + decay = tombe exactement sur la note -> la reverb respire avec le beat.
+  La barre montre la longueur dans la mesure (traits blancs = temps, grands traits = mesures).
+
+DELAY : 1/1 a 1/32 en normal, pointe et triolet.
+
+ASTUCE : clique sur n'importe quel temps -> il est copie. Dans ta reverb ou ton delay,
+clique sur le reglage et fais Ctrl+V (ou tape la valeur).
