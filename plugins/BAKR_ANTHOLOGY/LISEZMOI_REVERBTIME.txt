@@ -1,7 +1,7 @@
-BAKR REVERB TIME - temps de reverb et de delay en rythme avec ton morceau
-========================================================================
+BAKR REVERB TIME PRO - temps de reverb, delay, release et LFO en rythme + reverb synchronisee
+=============================================================================================
 
-Mets-le n'importe ou (par ex. sur le Master) : il ne change pas le son, il calcule.
+Moteur coupe (par defaut) : il ne change pas le son, il calcule -> mets-le n'importe ou.
 
 TEMPO
   BPM DE FL STUDIO (allume) : le tempo du projet est lu automatiquement (lance la lecture une fois).
@@ -17,6 +17,16 @@ REVERBS (de la plus petite au grand hall)
   La barre montre la longueur dans la mesure (traits blancs = temps, grands traits = mesures).
 
 DELAY : 1/1 a 1/32 en normal, pointe et triolet.
+RELEASE COMP : release de compresseur en rythme (la compression "respire" avec le beat).
+LFO (Hz)     : vitesse en Hz pour tremolo, chorus, auto-pan, filtre... calee sur la note.
+
+MOTEUR REVERB SYNCHRONISE (bouton MOTEUR ON / OFF)
+  Une vraie reverb dont le pre-delai et le decay suivent le tempo tout seuls.
+  Clique sur le NOM d'une reverb dans le tableau pour la choisir (cadre vert).
+  MIX : dosage (100 % sur une piste Send).  LONGUEUR : 50-200 % du temps calcule.
+  COUPE-BAS (250 Hz conseille) et COUPE-HAUT : reverb propre, pas de boue.
+  DUCKING : la reverb se baisse quand la voix chante et remonte dans les silences (voix claire).
+  LARGEUR : 0 = mono, 100 = normal, 150 = tres large.
 
 ASTUCE : clique sur n'importe quel temps -> il est copie. Dans ta reverb ou ton delay,
 clique sur le reglage et fais Ctrl+V (ou tape la valeur).
