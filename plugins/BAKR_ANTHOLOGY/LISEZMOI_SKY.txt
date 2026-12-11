@@ -19,7 +19,12 @@ RANGEE DU BAS
   OUTPUT (-24 / +24 dB)  : volume final.
   POWER                  : on / off.
 
-BARRE DU BAS : presets (Voix lead, Afrobeats, Coupe-decale, Mandingue, Choeurs, Rap, Kick,
-Caisse claire, Basse, Bus batterie parallele, Bus instru, Master glue, Master Afro, Guitare/piano),
-A / B pour comparer, SAVE / LOAD pour enregistrer et charger tes propres reglages
-(dossier Documents\BAKR Presets).
+EN HAUT
+  Afficheur de preset (ou roue dentee) : clique pour choisir un preset. Fleche < : preset precedent.
+  A / B : deux reglages a comparer.  Save / Load : enregistre / charge tes reglages
+  (dossier Documents\BAKR Presets\BAKR SKY COMPRESSOR).  Bouton bleu en haut a droite = Power.
+  Tourne les boutons bleus en glissant vers le haut / bas. Double-clic = valeur par defaut.
+  La valeur s'affiche sous le bouton pendant que tu le tournes.
+
+PRESETS : Voix lead, Afrobeats, Coupe-decale, Mandingue, Choeurs, Rap, Kick, Caisse claire, Basse,
+Bus batterie parallele, Bus instru, Master glue, Master Afro, Guitare/piano.

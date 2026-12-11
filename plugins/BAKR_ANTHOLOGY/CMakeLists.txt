@@ -61,6 +61,8 @@ bakr_plugin(BAKR_FATBOX      "BAKR FATBOX"      Bfbx Plugins/FatBox.cpp)
 bakr_plugin(BAKR_TAK35_PRO   "BAKR TAK35 PRO"   Btk3 Plugins/TakPro.cpp)
 bakr_plugin(BAKR_MASSIVE     "BAKR MASSIVE"     Bmsv Plugins/Massive.cpp)
 bakr_plugin(BAKR_SKY         "BAKR SKY COMPRESSOR" Bsky Plugins/Sky.cpp)
+juce_add_binary_data(BakrSkyData SOURCES Assets/sky_bg.png)
+target_link_libraries(BAKR_SKY PRIVATE BakrSkyData)
 
 # BAKR CALIBRE : calibration automatique des enceintes (HS8) — mesure + correction
 juce_add_plugin(BAKR_CALIBRE
@@ -162,6 +164,9 @@ if(BAKR_SNAP)
         target_sources(Snap_${P} PRIVATE Tools/Snap.cpp Plugins/${P}.cpp ${COMMON_SOURCES})
         target_compile_definitions(Snap_${P} PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 SNAP_NAME="${P}" JucePlugin_Name="${P}")
         target_link_libraries(Snap_${P} PRIVATE juce::juce_audio_utils juce::juce_dsp)
+        if (P STREQUAL "Sky")
+            target_link_libraries(Snap_${P} PRIVATE BakrSkyData)
+        endif()
     endforeach()
     juce_add_console_app(Test_Calibre PRODUCT_NAME "Test_Calibre")
     juce_generate_juce_header(Test_Calibre)

@@ -1,7 +1,10 @@
 // BAKR SKY COMPRESSOR — compresseur professionnel (d'après la maquette « BAKR Sky Compressor »)
 // INPUT, RATIO, ATTACK, RELEASE, VU, GAIN / THRESHOLD, KNEE, MAKE-UP, SIDE CHAIN (HPF + écoute), MIX, OUTPUT, POWER.
 #include "../Common/BakrUI.h"
+#include <BinaryData.h>
 using namespace bakr;
+
+class SkyEditor;
 
 class Sky : public BaseProcessor
 {
@@ -14,7 +17,7 @@ public:
         addFloat (l, "input", "Input", -24, 24, 0, "dB");
         addFloat (l, "ratio", "Ratio", 1, 8, 2, ":1", 2, 1);
         addFloat (l, "attack", "Attack", 0.1f, 10, 1, "ms", 1, 1);
-        addFloat (l, "release", "Release", 50, 500, 100, "ms", 120, 0);
+        addFloat (l, "release", "Release", 50, 500, 100, "ms", 100, 0);
         addFloat (l, "gain", "Gain", -12, 12, 0, "dB");
         addFloat (l, "thresh", "Threshold", -40, 0, -18, "dB");
         addFloat (l, "knee", "Knee", 0, 12, 4, "dB");
@@ -102,82 +105,295 @@ public:
         }
         reportGr (0, grMax);
         reportGr (1, grMax);
+        // niveau de sortie pour le VU (RMS ~300 ms, balistique VU)
+        double e = 0;
+        for (int c = 0; c < nCh; ++c) for (int i = 0; i < n; ++i) e += (double) x[c][i] * x[c][i];
+        const float blockDb = (float) (10.0 * std::log10 (e / juce::jmax (1, n * nCh) + 1e-12));
+        const float k = (float) std::exp (-(double) n / (0.3 * fs));
+        vuAcc = k * vuAcc + (1.0f - k) * juce::jmax (-60.0f, blockDb);
+        outVu.store (vuAcc + 3.0f);
     }
 
-    juce::AudioProcessorEditor* createEditor() override
-    {
-        UiSpec u;
-        u.w = 1242; u.h = 620;
-        const auto ink = juce::Colour (0xff121314), dim = juce::Colour (0xff3a3d42), blue = juce::Colour (0xff1f5fbf), white = juce::Colour (0xfff2f3f5);
-        u.theme = { juce::Colour (0xffe1e4e8), juce::Colour (0xffa9afb6), ink, dim, blue };
-        u.theme.brushed = true;
-        u.theme.texture = 0;
-        u.theme.rackEars = false;
-        const auto blackBox = juce::Colour (0xff0d0e10), steel = juce::Colour (0x24000000), sline = juce::Colour (0x66000000);
-
-        u.boxes = {
-            // en-tête
-            { 10, 8, 1222, 72, juce::Colour (0x18000000), sline, 6 },
-            { 60, 14, 350, 60, blackBox, juce::Colour (0xff60646a), 6 },
-            { 600, 18, 272, 50, blackBox, juce::Colour (0xff60646a), 6 },
-            // rangées
-            { 10, 90, 1222, 228, steel, sline, 6 },
-            { 10, 322, 1222, 204, steel, sline, 6 },
-            // VU
-            { 731, 98, 352, 206, blackBox, juce::Colour (0xff2c2e33), 12 },
-            // side-chain
-            { 539, 334, 192, 188, juce::Colour (0x14104090), blue, 10 },
-            // power
-            { 1102, 328, 120, 194, juce::Colour (0x22000000), blue, 8 },
-            // pied
-            { 10, 532, 1222, 80, steel, sline, 6 },
-            { 408, 538, 466, 70, juce::Colour (0x30ffffff), sline, 6 },
-        };
-        // grilles d'aération du pied
-        for (int k = 0; k < 3; ++k)
-        {
-            u.boxes.push_back ({ 80, 548.0f + k * 17.0f, 230, 9, blackBox, blackBox, 4 });
-            u.boxes.push_back ({ 940, 548.0f + k * 17.0f, 230, 9, blackBox, blackBox, 4 });
-        }
-
-        u.texts = {
-            { "BAKR", 74, 16, 220, 56, 46, white, true, true, juce::Justification::centredLeft },
-            { "SKY", 430, 10, 160, 46, 44, blue, true, false },
-            { "COMPRESSOR", 430, 52, 160, 22, 17, ink, true, false },
-            { "Professional Audio Dynamics", 606, 22, 260, 42, 17, white, true, true },
-            { "BAKR", 430, 540, 230, 50, 44, ink, true, true, juce::Justification::centredRight },
-            { "Sky", 664, 538, 160, 52, 44, blue, false, true, juce::Justification::centredLeft },
-            { "COMPRESSOR", 480, 586, 320, 20, 16, ink, true, false },
-            { "SIDE CHAIN", 549, 340, 172, 22, 16, ink },
-            { "ON", 1132, 494, 60, 20, 14, blue },
-        };
-
-        const auto big = 104.0f;
-        u.controls = {
-            { Ctl::Knob, "input",   "INPUT",   122, 228, big, "blue", {}, "-24", "+24" },
-            { Ctl::Knob, "ratio",   "RATIO",   315, 228, big, "blue", {}, "1:1", "8:1" },
-            { Ctl::Knob, "attack",  "ATTACK",  493, 228, big, "blue", {}, "0.1ms", "10ms" },
-            { Ctl::Knob, "release", "RELEASE", 647, 228, big, "blue", {}, "50ms", "500ms" },
-            { Ctl::Knob, "gain",    "GAIN",   1155, 228, big, "blue", {}, "-12", "+12" },
-            { Ctl::Knob, "thresh",  "THRESHOLD",   119, 437, big, "blue", {}, "-40", "0" },
-            { Ctl::Knob, "knee",    "KNEE",        287, 437, big, "blue", {}, "HARD", "SOFT" },
-            { Ctl::Knob, "makeup",  "MAKE-UP GAIN", 444, 437, big, "blue", {}, "0", "+24" },
-            { Ctl::Knob, "schpf",   "HPF",         595, 456, 62, "blue", {}, "OFF", "500Hz" },
-            { Ctl::Button, "sclisten", "SC LISTEN", 686, 456, 62, "", {}, {}, {}, juce::Colour (0xff6fc3ff) },
-            { Ctl::Knob, "mix",     "MIX",         819, 437, big, "blue", {}, "0%", "100%" },
-            { Ctl::Knob, "output",  "OUTPUT",      997, 437, big, "blue", {}, "-24", "+24" },
-            { Ctl::Lamp, "power",   "",          1162, 372, 24, "", {}, {}, {}, juce::Colour (0xffff3b2f) },
-            { Ctl::Lever, "power",  "POWER",      1162, 462, 56, "", {}, {}, {}, juce::Colour (0xffff3b2f) },
-        };
-        u.meters = {
-            { 745, 108, 324, 186, Src::OutMax, "", "amber" },
-        };
-        return new Editor (*this, u);
-    }
+    juce::AudioProcessorEditor* createEditor() override;
+    float vuDb() const { return outVu.load(); }
+    std::atomic<float> outVu { -60.0f };
 
 private:
     std::array<std::array<Biquad, 2>, 2> sc;
-    float env = 0, rmsS = 0, lastHpf = -1;
+    float env = 0, rmsS = 0, lastHpf = -1, vuAcc = -60.0f;
 };
 
+//==============================================================================
+// Interface : l'image « BAKR Sky Compressor » telle quelle. Les boutons bleus tournent vraiment,
+// l'aiguille du VU bouge, A/B, Save, Load, presets, SC Listen et Power sont cliquables.
+class SkyEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    static constexpr int IW = 1774, IH = 887;
+
+    explicit SkyEditor (Sky& p) : AudioProcessorEditor (&p), proc (p)
+    {
+        bg = juce::ImageCache::getFromMemory (BinaryData::sky_bg_png, BinaryData::sky_bg_pngSize);
+        struct K { const char* id; float x, y, r; };
+        const K ks[] = {
+            { "input", 162, 328, 54 }, { "ratio", 449, 327, 54 }, { "attack", 704, 328, 54 }, { "release", 923, 329, 54 }, { "gain", 1661, 325, 54 },
+            { "thresh", 172, 629, 59 }, { "knee", 414, 629, 59 }, { "makeup", 639, 630, 59 }, { "schpf", 850, 640, 41 },
+            { "mix", 1172, 634, 59 }, { "output", 1426, 633, 59 } };
+        for (auto& k : ks)
+        {
+            auto kn = std::make_unique<Knob>();
+            kn->id = k.id; kn->c = { k.x, k.y }; kn->r = k.r;
+            kn->cap = cutCap (k.x, k.y, k.r);
+            auto& sl = kn->slider;
+            sl.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+            sl.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+            sl.setLookAndFeel (&invisible);
+            sl.setMouseDragSensitivity (220);
+            sl.setPopupDisplayEnabled (true, true, this);
+            if (auto* prm = proc.apvts.getParameter (k.id))
+                sl.setDoubleClickReturnValue (true, proc.apvts.getParameterRange (k.id).convertFrom0to1 (prm->getDefaultValue()));
+            addAndMakeVisible (sl);
+            kn->att = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, k.id, sl);
+            knobs.push_back (std::move (kn));
+        }
+        setResizable (true, true);
+        setResizeLimits (IW / 3, IH / 3, IW, IH);
+        if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) IW / IH);
+        setSize (1064, 532);
+        startTimerHz (30);
+    }
+    ~SkyEditor() override { for (auto& k : knobs) k->slider.setLookAndFeel (nullptr); }
+
+    float sc() const { return (float) getWidth() / (float) IW; }
+
+    void resized() override
+    {
+        const float s = sc();
+        for (auto& k : knobs)
+            k->slider.setBounds (juce::Rectangle<float> (k->r * 2.4f * s, k->r * 2.4f * s).withCentre (k->c * s).toNearestInt());
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        const float s = sc();
+        g.addTransform (juce::AffineTransform::scale (s));
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+        g.drawImageAt (bg, 0, 0);
+
+        // boutons : le chapeau bleu tourne avec la valeur (pointeur en haut = milieu de la course)
+        for (auto& k : knobs)
+        {
+            float v = 0.5f;
+            if (auto* prm = proc.apvts.getParameter (k->id)) v = prm->getValue();
+            const float ang = (v - 0.5f) * juce::MathConstants<float>::pi * 1.5f;
+            g.drawImageTransformed (k->cap, juce::AffineTransform::rotation (ang, k->r, k->r).translated (k->c.x - k->r, k->c.y - k->r));
+        }
+
+        // VU : aiguille (pivot sous la vitre)
+        {
+            juce::Graphics::ScopedSaveState ss (g);
+            g.reduceClipRegion (juce::Rectangle<int> (1068, 172, 452, 238));
+            const float a = vuAngle (vuDisp);
+            const juce::Point<float> piv (1278.0f, 681.0f);
+            const juce::Point<float> tip (piv.x + std::sin (a) * 440.0f, piv.y - std::cos (a) * 440.0f);
+            g.setColour (juce::Colours::black.withAlpha (0.18f));
+            g.drawLine ({ piv.translated (5, 4), tip.translated (5, 4) }, 3.5f);
+            g.setColour (juce::Colour (0xff141414));
+            g.drawLine ({ piv, tip }, 3.0f);
+            // ombre du bas du cadran (cache le pied de l'aiguille, comme un vrai VU)
+            juce::ColourGradient sh (juce::Colours::black.withAlpha (0.0f), 0, 376, juce::Colours::black.withAlpha (0.55f), 0, 410, false);
+            g.setGradientFill (sh);
+            g.fillRect (1068, 376, 452, 34);
+        }
+
+        // presets
+        g.setColour (juce::Colour (0xff0e0f11));
+        g.fillRoundedRectangle (juce::Rectangle<float> (912, 36, 322, 54), 6);
+        g.setColour (juce::Colours::white);
+        g.setFont (juce::FontOptions (25.0f, juce::Font::bold | juce::Font::italic));
+        const auto names = proc.getPresetNames();
+        const int pi = proc.getCurrentProgram();
+        g.drawFittedText (pi == 0 ? juce::String ("Professional Audio Dynamics") : names[pi], juce::Rectangle<int> (918, 36, 310, 54), juce::Justification::centred, 1, 0.6f);
+
+        // A / B
+        if (slot == 1)
+        {
+            g.setColour (juce::Colour (0xff15181d)); g.fillRoundedRectangle (juce::Rectangle<float> (1286, 36, 52, 58), 6);
+            g.setColour (juce::Colours::white); g.setFont (juce::FontOptions (30.0f, juce::Font::bold)); g.drawText ("A", juce::Rectangle<int> (1286, 36, 52, 58), juce::Justification::centred);
+            glow (g, { 1347, 34, 54, 62 });
+            g.setColour (juce::Colour (0xff2f7df0).withAlpha (0.75f)); g.fillRoundedRectangle (juce::Rectangle<float> (1350, 37, 48, 56), 6);
+            g.setColour (juce::Colours::white); g.drawText ("B", juce::Rectangle<int> (1350, 37, 48, 56), juce::Justification::centred);
+        }
+
+        // SC LISTEN
+        if (proc.p ("sclisten") > 0.5f)
+        {
+            glow (g, { 940, 588, 84, 84 }, true);
+            g.setColour (juce::Colour (0xff4fb0ff).withAlpha (0.35f)); g.fillEllipse (948, 596, 68, 68);
+        }
+
+        // POWER
+        if (proc.p ("power") < 0.5f)
+        {
+            g.setColour (juce::Colour (0xff3a0a08)); g.fillEllipse (1640, 488, 40, 40);
+            g.setColour (juce::Colour (0xff0b1830)); g.fillRoundedRectangle (juce::Rectangle<float> (1620, 692, 82, 42), 4);
+            g.setColour (juce::Colour (0xff8aa0c0)); g.setFont (juce::FontOptions (26.0f, juce::Font::bold)); g.drawText ("OFF", juce::Rectangle<int> (1620, 692, 82, 42), juce::Justification::centred);
+            g.setColour (juce::Colours::black.withAlpha (0.55f)); g.fillRoundedRectangle (juce::Rectangle<float> (1694, 30, 66, 72), 8);
+        }
+
+        // valeur pendant qu'on tourne un bouton
+        for (auto& k : knobs)
+            if (k->slider.isMouseOverOrDragging())
+            {
+                auto txt = proc.apvts.getParameter (k->id)->getCurrentValueAsText();
+                auto r = juce::Rectangle<float> (150, 34).withCentre ({ k->c.x, k->c.y + k->r + 42 });
+                g.setColour (juce::Colour (0xe0101216)); g.fillRoundedRectangle (r, 8);
+                g.setColour (juce::Colour (0xff6fc3ff)); g.setFont (juce::FontOptions (20.0f, juce::Font::bold));
+                g.drawText (txt, r.toNearestInt(), juce::Justification::centred);
+            }
+    }
+
+    void mouseDown (const juce::MouseEvent& e) override
+    {
+        const auto pt = e.position / sc();
+        auto in = [&pt] (float x, float y, float w, float h) { return juce::Rectangle<float> (x, y, w, h).contains (pt); };
+        if (in (1283, 33, 58, 62)) selectSlot (0);
+        else if (in (1344, 33, 58, 62)) selectSlot (1);
+        else if (in (1418, 33, 82, 62)) savePreset();
+        else if (in (1510, 33, 82, 62)) loadPreset();
+        else if (in (1604, 30, 72, 70) || in (905, 30, 335, 66)) presetMenu();
+        else if (in (858, 30, 44, 66)) { const int n = proc.getNumPrograms(); proc.setCurrentProgram ((proc.getCurrentProgram() + n - 1) % n); }
+        else if (in (1690, 26, 74, 78) || in (1590, 470, 145, 275)) toggle ("power");
+        else if (in (938, 586, 90, 90)) toggle ("sclisten");
+    }
+
+private:
+    struct Knob
+    {
+        juce::String id; juce::Point<float> c; float r = 50;
+        juce::Image cap;
+        juce::Slider slider;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> att;
+    };
+    struct Invisible : juce::LookAndFeel_V4
+    {
+        void drawRotarySlider (juce::Graphics&, int, int, int, int, float, float, float, juce::Slider&) override {}
+    };
+
+    juce::Image cutCap (float cx, float cy, float r)
+    {
+        const int d = (int) std::ceil (r * 2);
+        juce::Image img (juce::Image::ARGB, d, d, true);
+        juce::Graphics g (img);
+        juce::Path circle; circle.addEllipse (0.5f, 0.5f, (float) d - 1.0f, (float) d - 1.0f);
+        g.reduceClipRegion (circle);
+        g.drawImageAt (bg, -(int) std::round (cx - r), -(int) std::round (cy - r));
+        return img;
+    }
+
+    // échelle VU de l'image : position des graduations -> angle depuis le pivot
+    static float vuAngle (float db)
+    {
+        static const float dbs[] = { -20, -10, -7, -5, -3, -1, 0, 1, 3 };
+        static const float xs[]  = { 1120, 1168, 1210, 1252, 1298, 1340, 1375, 1418, 1472 };
+        float x = xs[0];
+        if (db <= dbs[0]) x = xs[0] - juce::jmin (1.5f, dbs[0] - db) * 2.0f;
+        else if (db >= dbs[8]) x = xs[8] + (db - dbs[8]) * 12.0f;
+        else for (int i = 1; i < 9; ++i) if (db <= dbs[i]) { x = xs[i - 1] + (xs[i] - xs[i - 1]) * (db - dbs[i - 1]) / (dbs[i] - dbs[i - 1]); break; }
+        return std::asin (juce::jlimit (-0.99f, 0.99f, (x - 1278.0f) / 427.0f));
+    }
+
+    void glow (juce::Graphics& g, juce::Rectangle<float> r, bool round = false)
+    {
+        for (int i = 6; i > 0; --i)
+        {
+            g.setColour (juce::Colour (0xff3d8bff).withAlpha (0.06f));
+            if (round) g.fillEllipse (r.expanded ((float) i * 2)); else g.fillRoundedRectangle (r.expanded ((float) i * 2), 10);
+        }
+    }
+
+    void toggle (const char* id)
+    {
+        if (auto* prm = proc.apvts.getParameter (id)) { prm->beginChangeGesture(); prm->setValueNotifyingHost (prm->getValue() > 0.5f ? 0.0f : 1.0f); prm->endChangeGesture(); }
+        repaint();
+    }
+
+    void selectSlot (int s)
+    {
+        if (s == slot) return;
+        slots[slot] = proc.apvts.copyState();
+        slot = s;
+        if (slots[slot].isValid()) proc.apvts.replaceState (slots[slot].createCopy());
+        else slots[slot] = proc.apvts.copyState();
+        repaint();
+    }
+
+    void presetMenu()
+    {
+        juce::PopupMenu m;
+        const auto names = proc.getPresetNames();
+        for (int i = 0; i < names.size(); ++i) m.addItem (i + 1, names[i], true, i == proc.getCurrentProgram());
+        m.addSeparator();
+        m.addItem (1000, slot == 0 ? "Copier A > B" : "Copier B > A");
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this), [this] (int r)
+        {
+            if (r >= 1 && r < 1000) proc.setCurrentProgram (r - 1);
+            else if (r == 1000) slots[1 - slot] = proc.apvts.copyState();
+            repaint();
+        });
+    }
+
+    static juce::File presetDir()
+    {
+        auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("BAKR Presets").getChildFile ("BAKR SKY COMPRESSOR");
+        d.createDirectory();
+        return d;
+    }
+    void savePreset()
+    {
+        chooser = std::make_unique<juce::FileChooser> ("Enregistrer le reglage", presetDir().getChildFile ("Mon reglage.bakr"), "*.bakr");
+        chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::warnAboutOverwriting,
+            [this] (const juce::FileChooser& fc)
+            {
+                auto f = fc.getResult();
+                if (f == juce::File()) return;
+                if (! f.hasFileExtension ("bakr")) f = f.withFileExtension ("bakr");
+                if (auto xml = proc.apvts.copyState().createXml()) xml->writeTo (f);
+            });
+    }
+    void loadPreset()
+    {
+        chooser = std::make_unique<juce::FileChooser> ("Charger un reglage", presetDir(), "*.bakr");
+        chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+            [this] (const juce::FileChooser& fc)
+            {
+                const auto f = fc.getResult();
+                if (! f.existsAsFile()) return;
+                if (auto xml = juce::XmlDocument::parse (f))
+                {
+                    auto st = juce::ValueTree::fromXml (*xml);
+                    if (st.isValid() && st.hasType (proc.apvts.state.getType())) proc.apvts.replaceState (st);
+                }
+                repaint();
+            });
+    }
+
+    void timerCallback() override
+    {
+        const float target = proc.p ("power") > 0.5f ? proc.vuDb() : -40.0f;
+        vuDisp += (target - vuDisp) * 0.35f;
+        repaint();
+    }
+
+    Sky& proc;
+    juce::Image bg;
+    Invisible invisible;
+    std::vector<std::unique_ptr<Knob>> knobs;
+    juce::ValueTree slots[2];
+    int slot = 0;
+    float vuDisp = -40.0f;
+    std::unique_ptr<juce::FileChooser> chooser;
+};
+
+juce::AudioProcessorEditor* Sky::createEditor() { return new SkyEditor (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new Sky(); }
