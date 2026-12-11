@@ -771,7 +771,11 @@ Editor::Editor (BaseProcessor& p, UiSpec s) : AudioProcessorEditor (&p), proc (p
         b.setColour (juce::TextButton::textColourOnId, juce::Colour (0xff141414));
         addAndMakeVisible (b);
     };
-    for (auto* b : { &aBtn, &bBtn, &copyBtn, &prevBtn, &nextBtn }) styleBtn (*b);
+    for (auto* b : { &aBtn, &bBtn, &copyBtn, &prevBtn, &nextBtn, &saveBtn, &loadBtn }) styleBtn (*b);
+    saveBtn.onClick = [this] { savePreset(); };
+    loadBtn.onClick = [this] { loadPreset(); };
+    saveBtn.setTooltip ("Enregistrer ton reglage dans un fichier");
+    loadBtn.setTooltip ("Charger un reglage enregistre");
     aBtn.setClickingTogglesState (false); bBtn.setClickingTogglesState (false);
     aBtn.setToggleState (true, juce::dontSendNotification);
     aBtn.onClick = [this] { selectSlot (0); };
@@ -800,6 +804,43 @@ void Editor::selectSlot (int slot)
     copyBtn.setButtonText (cur == 0 ? "A > B" : "B > A");
     aBtn.setToggleState (cur == 0, juce::dontSendNotification);
     bBtn.setToggleState (cur == 1, juce::dontSendNotification);
+}
+
+// Dossier des réglages : Documents/BAKR Presets/<nom du plugin>
+static juce::File presetDir (const juce::String& name)
+{
+    auto d = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("BAKR Presets").getChildFile (name);
+    d.createDirectory();
+    return d;
+}
+
+void Editor::savePreset()
+{
+    chooser = std::make_unique<juce::FileChooser> ("Enregistrer le reglage", presetDir (proc.getName()).getChildFile ("Mon reglage.bakr"), "*.bakr");
+    chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::warnAboutOverwriting,
+        [this] (const juce::FileChooser& fc)
+        {
+            auto f = fc.getResult();
+            if (f == juce::File()) return;
+            if (! f.hasFileExtension ("bakr")) f = f.withFileExtension ("bakr");
+            if (auto xml = proc.apvts.copyState().createXml()) xml->writeTo (f);
+        });
+}
+
+void Editor::loadPreset()
+{
+    chooser = std::make_unique<juce::FileChooser> ("Charger un reglage", presetDir (proc.getName()), "*.bakr");
+    chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+        [this] (const juce::FileChooser& fc)
+        {
+            const auto f = fc.getResult();
+            if (! f.existsAsFile()) return;
+            if (auto xml = juce::XmlDocument::parse (f))
+            {
+                auto st = juce::ValueTree::fromXml (*xml);
+                if (st.isValid() && st.hasType (proc.apvts.state.getType())) proc.apvts.replaceState (st);
+            }
+        });
 }
 
 void Editor::timerCallback()
@@ -844,5 +885,8 @@ void Editor::resized()
     copyBtn.setBounds (row.getRight() - cw, row.getY(), cw, row.getHeight());
     bBtn.setBounds (copyBtn.getX() - ab - 4, row.getY(), ab, row.getHeight());
     aBtn.setBounds (bBtn.getX() - ab - 4, row.getY(), ab, row.getHeight());
+    const int sw = (int) (52 * s);
+    loadBtn.setBounds (aBtn.getX() - sw - (int) (14 * s), row.getY(), sw, row.getHeight());
+    saveBtn.setBounds (loadBtn.getX() - sw - 4, row.getY(), sw, row.getHeight());
 }
 }

@@ -16,3 +16,5 @@ Attention : un projet FL Studio enregistre avec l ancienne version doit etre reg
 - BAKR CASQUE : calibration du casque (DT 880) + emulation d'enceintes. Voir LISEZMOI_CASQUE.
 - BAKR MASSIVE : egaliseur passif stereo a lampes 4 bandes. Voir LISEZMOI_MASSIVE.
 - BAKR REVERB TIME : temps de reverb (ambiance -> grand hall) et de delay en rythme. Voir LISEZMOI_REVERBTIME.
+- BAKR SKY COMPRESSOR : compresseur professionnel. Voir LISEZMOI_SKY.
+- Nouveau dans tous les plugins BAKR (style rack) : boutons SAVE / LOAD pour enregistrer tes reglages.

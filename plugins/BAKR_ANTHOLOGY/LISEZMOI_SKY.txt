@@ -1,0 +1,25 @@
+BAKR SKY COMPRESSOR - compresseur professionnel
+===============================================
+
+RANGEE DU HAUT
+  INPUT (-24 / +24 dB) : niveau qui entre dans le compresseur.
+  RATIO (1:1 a 8:1)    : force de la compression (2:1 doux, 4:1 voix, 8:1 tres fort).
+  ATTACK (0.1 a 10 ms) : rapide = attrape les attaques ; lent = laisse passer le punch.
+  RELEASE (50 a 500 ms): vitesse de relachement (astuce : BAKR REVERB TIME donne la valeur en rythme).
+  VU                   : niveau de sortie.
+  GAIN (-12 / +12 dB)  : etage de sortie analogique (pousse-le pour un peu de chaleur / saturation).
+
+RANGEE DU BAS
+  THRESHOLD (-40 a 0 dB) : seuil ou la compression commence.
+  KNEE (HARD -> SOFT)    : HARD = compression nette ; SOFT = compression douce et naturelle.
+  MAKE-UP GAIN (0 a +24) : remonte le volume perdu par la compression.
+  SIDE CHAIN - HPF       : le grave ne declenche plus le compresseur (pas de pompage sur kick / basse).
+  SC LISTEN              : ecoute ce que le compresseur "entend" (pour regler le HPF).
+  MIX (0 a 100 %)        : compression parallele (style New York) : garde le naturel + la densite.
+  OUTPUT (-24 / +24 dB)  : volume final.
+  POWER                  : on / off.
+
+BARRE DU BAS : presets (Voix lead, Afrobeats, Coupe-decale, Mandingue, Choeurs, Rap, Kick,
+Caisse claire, Basse, Bus batterie parallele, Bus instru, Master glue, Master Afro, Guitare/piano),
+A / B pour comparer, SAVE / LOAD pour enregistrer et charger tes propres reglages
+(dossier Documents\BAKR Presets).

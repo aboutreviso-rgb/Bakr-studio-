@@ -140,7 +140,10 @@ namespace bakr
         Panel panel;
         LookAndFeel lnf;
         juce::ComboBox presets;
-        juce::TextButton aBtn { "A" }, bBtn { "B" }, copyBtn { "A > B" }, prevBtn { "<" }, nextBtn { ">" };
+        juce::TextButton aBtn { "A" }, bBtn { "B" }, copyBtn { "A > B" }, prevBtn { "<" }, nextBtn { ">" }, saveBtn { "SAVE" }, loadBtn { "LOAD" };
+        std::unique_ptr<juce::FileChooser> chooser;
+        void savePreset();
+        void loadPreset();
         juce::ValueTree slots[2];
         int cur = 0;
     };
